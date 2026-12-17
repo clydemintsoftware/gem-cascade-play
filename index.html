@@ -25,7 +25,7 @@ button.active{background:linear-gradient(155deg,#73552d,#382440)}
 @keyframes premiumBurst{0%{transform:scale(1);opacity:1}45%{transform:scale(1.18);opacity:1}100%{transform:scale(1.35);opacity:0}}
 @media(max-width:360px){main{padding-inline:max(6px,env(safe-area-inset-left))}#board{gap:2px;padding:4px}.stats b{font-size:20px}button:not(.cell){font-size:13px;padding:8px}nav{gap:4px}}
 @media(prefers-reduced-motion:reduce){.fall svg,.burst svg{animation:none!important}}
-</style><section id="intro"><small>CLYDEMINT SOFTWARE</small><div class="crystal" aria-hidden="true"><svg viewBox="0 0 120 120" width="112" height="112"><defs><linearGradient id="hero" x2="1" y2="1"><stop stop-color="#fff"/><stop offset=".35" stop-color="#b998ff"/><stop offset="1" stop-color="#422079"/></linearGradient></defs><path d="M60 4 110 39 94 93 60 116 26 93 10 39Z" fill="url(#hero)" stroke="#e8d9ff"/><path d="M60 4 40 39 60 116 80 39Z" fill="#ffffff55"/><path d="M10 39H110M40 39 26 93M80 39 94 93" stroke="#fff" opacity=".6"/></svg></div><h1>GEM CASCADE</h1><small>THE MATCH FOUR EXPERIENCE</small><button id="enter">Enter the crystal realm</button></section><main><small>CLYDEMINT SOFTWARE</small><h1>GEM CASCADE</h1><small>THE MATCH FOUR EXPERIENCE</small><nav><button data-mode="quest">Quest</button><button data-mode="classic">Classic</button><button data-mode="daily">Daily</button></nav><button id="levels">Campaign map</button><div id="levelmenu" hidden></div><p id="realm"></p><div id="economy"><button id="reward">Daily reward</button><button id="mission">Daily mission</button><button id="buy">Buy +5 moves · 20 crystals</button><button id="buyshuffle">Buy shuffle · 10 crystals</button><button id="shuffle">Shuffle</button><button id="tutorial">Learn a move</button><button id="boost">+5 moves</button></div><p id="achievements"></p><p id="level"></p><p id="daily-progress" hidden aria-live="polite"></p><div class="stats"><div>Score<b id="score">0</b></div><div>Moves<b id="moves">30</b></div><div>Best<b id="best">0</b></div></div><div id="board" aria-label="Puzzle board"></div><p id="status" aria-live="polite"></p><div class="controls" id="classic" hidden><button data-act="left">←</button><button data-act="rotate">Rotate</button><button data-act="right">→</button><button data-act="drop">Drop</button></div><button id="next" hidden>Next level</button> <button id="hint">Hint</button> <button id="shake">Shake on</button> <button id="restart">New game</button> <button id="sound">Sound off</button> <button id="motion" aria-pressed="false">Reduced motion auto</button> <button id="haptics" aria-pressed="true">Haptics on</button></main><script type="module">const N = 9, COLORS = 5;
+#victory-fall{position:fixed;inset:0;pointer-events:none;z-index:30;overflow:hidden}#victory-dialog{width:min(90vw,400px);border:2px solid #ffe3a0;border-radius:24px;background:radial-gradient(ellipse at top,#69438a,#160d29);color:#fff;text-align:center;padding:28px;box-shadow:0 0 60px #d7a24b88}#victory-dialog::backdrop{background:#080511bb}#victory-dialog h2{font: bold 32px Georgia;color:#ffe3a0}#victory-dialog strong{font-size:28px}#victory-continue{width:100%;margin-top:14px;color:#ffe3a0}.victory-stars{font-size:42px;color:#ffdc74;text-shadow:0 0 20px #ffad36}.match-lightning{position:absolute;inset:0;width:100%;height:100%;z-index:8;pointer-events:none;animation:boltFlash .44s forwards}.match-lightning path{fill:none;stroke:#f1ffff;stroke-width:3;stroke-linejoin:bevel;filter:drop-shadow(0 0 5px #37caff)}@keyframes boltFlash{0%,35%{opacity:1}20%,60%{opacity:.4}100%{opacity:0}}#game-settings{margin:14px 0;background:#211630cc;border:1px solid #8060a3;border-radius:12px;padding:8px}#game-settings summary{padding:12px;cursor:pointer;color:#ffe3a0}#game-settings button{margin:3px}#next{display:none!important}.cell svg{filter:drop-shadow(0 2px 2px #000) saturate(1.25) contrast(1.12)}@media(prefers-reduced-motion:reduce){.match-lightning{display:none}}</style><section id="intro"><small>CLYDEMINT SOFTWARE</small><div class="crystal" aria-hidden="true"><svg viewBox="0 0 120 120" width="112" height="112"><defs><linearGradient id="hero" x2="1" y2="1"><stop stop-color="#fff"/><stop offset=".35" stop-color="#b998ff"/><stop offset="1" stop-color="#422079"/></linearGradient></defs><path d="M60 4 110 39 94 93 60 116 26 93 10 39Z" fill="url(#hero)" stroke="#e8d9ff"/><path d="M60 4 40 39 60 116 80 39Z" fill="#ffffff55"/><path d="M10 39H110M40 39 26 93M80 39 94 93" stroke="#fff" opacity=".6"/></svg></div><h1>GEM CASCADE</h1><small>THE MATCH FOUR EXPERIENCE</small><button id="enter">Enter the crystal realm</button></section><main><small>CLYDEMINT SOFTWARE</small><h1>GEM CASCADE</h1><small>THE MATCH FOUR EXPERIENCE</small><nav><button data-mode="quest">Quest</button><button data-mode="classic">Classic</button><button data-mode="daily">Daily</button></nav><button id="levels">Campaign map</button><div id="levelmenu" hidden></div><p id="realm"></p><div id="economy"><button id="reward">Daily reward</button><button id="mission">Daily mission</button><button id="buy">Buy +5 moves · 20 crystals</button><button id="buyshuffle">Buy shuffle · 10 crystals</button><button id="shuffle">Shuffle</button><button id="tutorial">Learn a move</button><button id="boost">+5 moves</button></div><p id="achievements"></p><p id="level"></p><p id="daily-progress" hidden aria-live="polite"></p><div class="stats"><div>Score<b id="score">0</b></div><div>Moves<b id="moves">30</b></div><div>Best<b id="best">0</b></div></div><div id="board" aria-label="Puzzle board"></div><p id="status" aria-live="polite"></p><div class="controls" id="classic" hidden><button data-act="left">←</button><button data-act="rotate">Rotate</button><button data-act="right">→</button><button data-act="drop">Drop</button></div><button id="next" hidden>Next level</button> <button id="hint">Hint</button> <button id="shake">Shake on</button> <button id="restart">New game</button> <button id="sound">Sound off</button> <button id="motion" aria-pressed="false">Reduced motion auto</button> <button id="haptics" aria-pressed="true">Haptics on</button></main><script type="module">const N = 9, COLORS = 5;
 function runs(b, diagonal = false) {
     const out = [];
     for (const [dr, dc] of [[0, 1], [1, 0], ...(diagonal ? [[1, 1], [1, -1]] : [])])
@@ -82,7 +82,7 @@ function resolve(b, rng = Math.random, diagonal = false, preferred = -1, refill 
                 continue;
             const i = g.includes(preferred) ? preferred : g[Math.floor(g.length / 2)];
             if (!created.has(i) && !board[i].power)
-                created.set(i, { color: board[i].color, power: g.length >= 7 ? 'color' : g.length === 6 ? 'line' : 'bomb' });
+                created.set(i, { color: board[i].color, power: g.length >= 7 ? 'color' : g.length === 6 ? 'bomb' : 'line' });
         }
         const queue = [...hit];
         for (let k = 0; k < queue.length; k++) {
@@ -349,7 +349,7 @@ function motion(before, after) { if (reducedMotion())
     el.animate([{ transform: `translate(${dx}px,${dy}px)` }, { transform: 'none' }], { duration: 240, easing: 'cubic-bezier(.2,.7,.3,1)' }); }); }
 const colors = ['#ff527e', '#38c9ff', '#48e59a', '#ffcf55', '#b27aff'], shapes = ['25,2 47,16 39,45 11,45 3,16', '25,1 49,25 25,49 1,25', '12,3 38,3 48,25 38,47 12,47 2,25', '25,2 47,12 47,38 25,48 3,38 3,12', '25,2 46,9 49,30 34,48 16,48 1,30 4,9'];
 function drawGem(g, i) { if (g.color < 0)
-    return ''; const c = colors[g.color], pts = shapes[g.color].split(' ').map(p => p.split(',').map(Number)); const facets = pts.map(([x, y], k) => { const [u, v] = pts[(k + 1) % pts.length]; return `<path d="M25 25L${x} ${y} ${u} ${v}Z" fill="${k % 2 ? '#000' : '#fff'}" opacity="${[.12, .28, .08, .38][k % 4]}"/>`; }).join(''); return `<svg viewBox="0 0 50 50"><defs><linearGradient id="g${i}" x1="0" y1="0" x2="100%" y2="100%"><stop stop-color="#fff"/><stop offset=".25" stop-color="${c}"/><stop offset=".72" stop-color="${c}"/><stop offset="1" stop-color="#140c29"/></linearGradient></defs><polygon points="${shapes[g.color]}" fill="url(#g${i})" stroke="${c}" stroke-width="1.5"/>${facets}<polygon points="${pts.map(([x, y]) => `${25 + (x - 25) * .53},${25 + (y - 25) * .53}`).join(' ')}" fill="${c}" fill-opacity=".65" stroke="#fff" stroke-opacity=".55"/><path d="M12 8L14 13 19 15 14 17 12 22 10 17 5 15 10 13Z" fill="white"/>${g.power ? `<text x="25" y="32" text-anchor="middle" font-size="23" fill="white">${g.power === 'bomb' ? '✹' : g.power === 'line' ? 'ϟ' : '✦'}</text>` : ''}</svg>`; }
+    return ''; const c = colors[g.color], pts = shapes[g.color].split(' ').map(p => p.split(',').map(Number)); const facets = pts.map(([x, y], k) => { const [u, v] = pts[(k + 1) % pts.length]; return `<path d="M25 25L${x} ${y} ${u} ${v}Z" fill="${k % 2 ? '#000' : '#fff'}" opacity="${[.12, .28, .08, .38][k % 4]}"/>`; }).join(''); return `<svg viewBox="0 0 50 50"><defs><linearGradient id="g${i}" x1="0" y1="0" x2="100%" y2="100%"><stop stop-color="#fff"/><stop offset=".18" stop-color="${c}"/><stop offset=".58" stop-color="${c}"/><stop offset="1" stop-color="#140c29"/></linearGradient></defs><polygon points="${shapes[g.color]}" fill="url(#g${i})" stroke="${c}" stroke-width=".9"/>${facets}<polygon points="${pts.map(([x, y]) => `${25 + (x - 25) * .53},${25 + (y - 25) * .53}`).join(' ')}" fill="${c}" fill-opacity=".35" stroke="#fff" stroke-opacity=".85"/><path d="M12 8L14 13 19 15 14 17 12 22 10 17 5 15 10 13Z" fill="white"/><path d="M25 4 L40 15 L30 12 Z" fill="#fff" opacity=".55"/><path d="M25 46 L39 34 L30 39 Z" fill="#000" opacity=".35"/>${g.power ? `<text x="25" y="32" text-anchor="middle" font-size="23" fill="white">${g.power === 'bomb' ? '✹' : g.power === 'line' ? 'ϟ' : '✦'}</text>` : ''}</svg>`; }
 function effects(hits, powers, source) { if (reducedMotion())
     return; const host = $('#board'), rect = host.getBoundingClientRect(); for (const i of hits) {
     const cell = host.children[i];
@@ -389,6 +389,19 @@ function effects(hits, powers, source) { if (reducedMotion())
     banner.textContent = powers.length > 1 ? 'CRYSTAL COMBO' : powers[0].power === 'color' ? 'PRISM BURST' : powers[0].power === 'line' ? 'LIGHTNING' : 'NOVA BLAST';
     host.append(banner);
     setTimeout(() => banner.remove(), 460);
+} if (hits.length >= 4) {
+    const bolt = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    bolt.setAttribute('class', 'match-lightning');
+    bolt.setAttribute('viewBox', '0 0 ' + rect.width + ' ' + rect.height);
+    const centers = hits.map(i => { const r = host.children[i].getBoundingClientRect(); return [r.left - rect.left + r.width / 2, r.top - rect.top + r.height / 2]; });
+    for (let i = 1; i < centers.length; i++) {
+        const [x, y] = centers[i - 1], [u, v] = centers[i];
+        const path = document.createElementNS(bolt.namespaceURI, 'path');
+        path.setAttribute('d', 'M' + x + ' ' + y + ' L' + ((x + u) / 2 + 8) + ' ' + ((y + v) / 2 - 8) + ' L' + u + ' ' + v);
+        bolt.append(path);
+    }
+    host.append(bolt);
+    setTimeout(() => bolt.remove(), 440);
 } if (shake)
     host.animate([{ transform: 'translateX(-3px)' }, { transform: 'translateX(3px)' }, { transform: 'none' }], { duration: 220 }); }
 function best() { try {
@@ -420,7 +433,7 @@ function feedback(chain = 1, special = 0) { if (!sound)
     o.stop(ctx.currentTime + .2);
 }
 catch { } }
-function reset() { const realm = realms[Math.floor(level / 6)]; document.body.dataset.realm = String(Math.floor(level / 6)); document.body.style.setProperty("--realm", realm[1]); document.body.style.setProperty("--deep", realm[2]); $("#realm").textContent = realm[0]; $('#next').hidden = true; epoch++; busy = false; selected = -1; score = 0; collected = 0; combo = 0; moves = mode === 'quest' ? levels[level].moves : 30; $('#level').textContent = mode === 'quest' ? `Level ${level + 1} / 30 • ${objective()}` : mode === 'classic' ? 'Endless classic' : 'Daily challenge'; dailyDay = new Date().toISOString().slice(0, 10); showDaily(); rng = mode === 'daily' ? seeded(Number(dailyDay.replaceAll('-', ''))) : Math.random; board = newBoard(rng); classic = new Classic(rng); $('#classic').style.display = mode === 'classic' ? 'flex' : 'none'; document.querySelectorAll('[data-mode]').forEach(b => b.classList.toggle('active', b.dataset.mode === mode)); msg(mode === 'classic' ? 'Rotate falling triples. Match four in any direction.' : 'Swap adjacent jewels to match four or more.'); render(); }
+function reset() { const realm = realms[Math.floor(level / 6)]; document.body.dataset.realm = String(Math.floor(level / 6)); document.body.style.setProperty("--realm", realm[1]); document.body.style.setProperty("--deep", realm[2]); $("#realm").textContent = realm[0]; $('#next').hidden = true; document.querySelector('#victory-dialog')?.remove(); document.querySelector('#victory-fall')?.remove(); epoch++; busy = false; selected = -1; score = 0; collected = 0; combo = 0; moves = mode === 'quest' ? levels[level].moves : 30; $('#level').textContent = mode === 'quest' ? `Level ${level + 1} / 30 • ${objective()}` : mode === 'classic' ? 'Endless classic' : 'Daily challenge'; dailyDay = new Date().toISOString().slice(0, 10); showDaily(); rng = mode === 'daily' ? seeded(Number(dailyDay.replaceAll('-', ''))) : Math.random; board = newBoard(rng); classic = new Classic(rng); $('#classic').style.display = mode === 'classic' ? 'flex' : 'none'; document.querySelectorAll('[data-mode]').forEach(b => b.classList.toggle('active', b.dataset.mode === mode)); msg(mode === 'classic' ? 'Rotate falling triples. Match four in any direction.' : 'Swap adjacent jewels to match four or more.'); render(); }
 const wait = (ms) => new Promise(r => setTimeout(r, ms));
 async function choose(i) { if (mode === 'classic' || busy || moves <= 0)
     return; if (selected < 0) {
@@ -447,6 +460,9 @@ async function choose(i) { if (mode === 'classic' || busy || moves <= 0)
     if (k > 0) {
         msg(`Cascade ×${k + 1}!`);
         comboCelebration(k + 1);
+    }
+    else if (p.effects[k].hits.length >= 5) {
+        comboCelebration(1);
     }
     await wait(reducedMotion() ? 40 : 460);
     if (e !== epoch)
@@ -477,8 +493,7 @@ async function choose(i) { if (mode === 'classic' || busy || moves <= 0)
     showProfile();
     saveWallet(complete(currentWallet(), level));
     celebrate(earned);
-    msg(level === 29 ? 'Campaign complete!' : 'Level complete! Tap Next level.');
-    $('#next').hidden = level === 29;
+    msg('Realm victory!');
 } }
 let pointer = null, start = -1, suppressClick = false;
 const cellAt = (el) => Number(el?.closest('[data-i]')?.dataset.i ?? -1);
@@ -615,7 +630,26 @@ function saveWallet(w) { purse = w; try {
 catch {
     msg('Progress cannot be saved on this device');
 } $('#reward').textContent = `Daily reward · ${w.crystals} crystals`; $('#mission').textContent = `Mission: ${Math.min(w.points, 500)}/500 points · ${Math.min(w.matches, 3)}/3 plays${w.claimed ? ' · claimed' : ''}`; $('#boost').textContent = `+5 moves (${w.boosters})`; $('#shuffle').textContent = `Shuffle (${w.shuffleTokens})`; }
-function celebrate(stars) { const el = document.createElement('div'); el.className = 'victory'; el.textContent = 'LEVEL COMPLETE · ' + '★'.repeat(stars); el.setAttribute('role', 'status'); $('#board').append(el); setTimeout(() => el.remove(), 1800); feedback(5, 1); }
+function celebrate(stars) {
+    const e = epoch, host = $('#board'), rect = host.getBoundingClientRect();
+    const layer = document.createElement('div');
+    layer.id = 'victory-fall';
+    layer.setAttribute('aria-hidden', 'true');
+    document.body.append(layer);
+    if (!reducedMotion())
+        host.querySelectorAll('.cell svg').forEach((svg, i) => {
+            const r = svg.getBoundingClientRect(), clone = svg.cloneNode(true);
+            clone.style.cssText = 'position:absolute;left:' + r.left + 'px;top:' + r.top + 'px;width:' + r.width + 'px;height:' + r.height + 'px';
+            layer.append(clone);
+            svg.style.visibility = 'hidden';
+            const dx = (i % 9 - 4) * 22, dy = innerHeight - r.top + 100, spin = (i % 2 ? 1 : -1) * (180 + i % 5 * 90);
+            clone.animate([{ transform: 'translate(0,0) rotate(0deg)' }, { transform: 'translate(' + dx * .25 + 'px,' + dy * .08 + 'px) rotate(' + spin * .25 + 'deg)', offset: .3 }, { transform: 'translate(' + dx + 'px,' + dy + 'px) rotate(' + spin + 'deg)' }], { duration: 850 + i % 9 * 30, delay: Math.floor(i / 9) * 35, fill: 'forwards', easing: 'cubic-bezier(.45,.05,.85,.55)' });
+        });
+    feedback(5, 1);
+    setTimeout(() => { layer.remove(); if (e !== epoch)
+        return; const dialog = document.createElement('dialog'); dialog.id = 'victory-dialog'; dialog.innerHTML = '<div class="victory-stars">' + '★'.repeat(stars) + '☆'.repeat(3 - stars) + '</div><h2>' + (level === 29 ? 'Crystal sovereign!' : 'Realm conquered!') + '</h2><p>Level ' + (level + 1) + ' complete</p><strong>' + score.toLocaleString() + ' points</strong><p>Your crystal journey continues.</p><button id="victory-continue">' + (level === 29 ? 'Play again' : 'Continue journey') + '</button>'; document.body.append(dialog); dialog.addEventListener('cancel', ev => ev.preventDefault()); dialog.querySelector('button').onclick = () => { if (level < 29)
+        level++; reset(); }; dialog.showModal(); }, reducedMotion() ? 0 : 1450);
+}
 $('#reward').onclick = () => { const w = currentWallet(), n = claim(w, 'daily'); saveWallet(n); msg(n === w ? 'Daily reward already claimed' : '+10 crystals!'); };
 $('#mission').onclick = () => { const w = currentWallet(), n = claim(w, 'mission'); saveWallet(n); msg(n === w ? 'Mission incomplete or already claimed' : '+15 crystals!'); };
 $('#buy').onclick = () => { const w = currentWallet(), n = buy(w); saveWallet(n); msg(n === w ? 'Need 20 crystals' : 'Booster acquired!'); };
@@ -729,7 +763,7 @@ if (nativeRuntime && billingPlugin) {
         void reconcile(); });
 }
 function comboCelebration(chain) { if (reducedMotion())
-    return; const el = document.createElement('div'); el.className = 'cascade-celebration'; el.textContent = chain >= 5 ? 'LEGENDARY ×' + chain : chain >= 3 ? 'SPECTACULAR ×' + chain : 'CASCADE ×' + chain; $('#board').append(el); setTimeout(() => el.remove(), 440); }
+    return; const el = document.createElement('div'); el.className = 'cascade-celebration'; el.style.fontSize = Math.min(36, 20 + chain * 3) + 'px'; el.style.textShadow = '0 0 ' + (8 + chain * 4) + 'px #ffcf55'; el.textContent = chain === 1 ? 'CRYSTAL SURGE' : chain >= 5 ? 'LEGENDARY ×' + chain : chain >= 3 ? 'SPECTACULAR ×' + chain : 'CASCADE ×' + chain; $('#board').append(el); setTimeout(() => el.remove(), 440); }
 let playerProgress = readProgress(null);
 try {
     playerProgress = readProgress(JSON.parse(localStorage.getItem('gem-player-progress') || 'null'));
@@ -758,4 +792,19 @@ function updateProgress(points, streak = 0) {
     showProfile();
 }
 updateProgress(0);
+const settings = document.createElement('details');
+settings.id = 'game-settings';
+settings.innerHTML = '<summary>☰ Menu & settings</summary>';
+document.querySelector('main').append(settings);
+for (const selector of ['nav', '#levels', '#levelmenu', '#economy', '#achievements', '#player-profile', '#restart', '#shake', '#sound', '#motion', '#haptics']) {
+    const el = $(selector);
+    if (!el)
+        continue;
+    if (selector === '#economy') {
+        for (const id of ['#shuffle', '#boost'])
+            el.parentElement.insertBefore($(id), el.nextSibling);
+    }
+    settings.append(el);
+}
+settings.append(premiumPanel);
 </script></html>
