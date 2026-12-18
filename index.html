@@ -258,7 +258,7 @@ body[data-reduced-motion=true] #boss-intro,body[data-reduced-motion=true] #boss-
 <button id="enter" aria-label="Continue Campaign"></button>
 <button id="daily-start" aria-label="Daily Challenge"></button>
 <small>ClydeMint Software · v0.17.0</small>
-</div></section><main><small style="display:block;font-size:10px;letter-spacing:0">0.17.0 · d4a80ef · 2026-12-18T11:15:47.928Z</small><small>CLYDEMINT SOFTWARE</small><h1>GEM CASCADE</h1><small>THE CELESTIAL MATCH THREE EXPERIENCE</small><nav><button data-mode="quest">Quest</button><button data-mode="classic">Classic</button><button data-mode="daily">Daily</button></nav><button id="levels">Campaign map</button><div id="levelmenu" hidden></div><p id="realm"></p><div id="economy"><button id="reward">Daily reward</button><button id="mission">Daily mission</button><button id="buy">Buy +5 moves · 20 crystals</button><button id="buyshuffle">Buy shuffle · 10 crystals</button><button id="shuffle">Shuffle</button><button id="tutorial">Learn a move</button><button id="boost">+5 moves</button></div><p id="achievements"></p><p id="level"></p><p id="guardian" aria-live="polite" hidden></p><progress aria-label="Level progress" id="goal" max="1" value="0"></progress><p id="daily-progress" hidden aria-live="polite"></p><div class="stats"><div>Score<b id="score">0</b></div><div id="move-stat">Moves left<br><b id="moves">30</b><span id="limit"></span></div><div>Best<b id="best">0</b></div></div><div id="board" aria-label="Puzzle board"></div><p id="status" aria-live="polite"></p><div class="controls" id="classic" hidden><button data-act="left">←</button><button data-act="rotate">Rotate</button><button data-act="right">→</button><button data-act="drop">Drop</button></div><button id="next" hidden>Next level</button>  <button id="shake">Shake on</button> <button id="restart">New game</button> <button id="sound">Sound off</button><button id="music">Music off</button> <button id="motion" aria-pressed="false">Reduced motion auto</button> <button id="haptics" aria-pressed="true">Haptics on</button></main><script type="module">const N = 9, COLORS = 5;
+</div></section><main><small style="display:block;font-size:10px;letter-spacing:0">0.17.0 · 05d69b9 · 2026-12-18T11:29:15.233Z</small><small>CLYDEMINT SOFTWARE</small><h1>GEM CASCADE</h1><small>THE CELESTIAL MATCH THREE EXPERIENCE</small><nav><button data-mode="quest">Quest</button><button data-mode="classic">Classic</button><button data-mode="daily">Daily</button></nav><button id="levels">Campaign map</button><div id="levelmenu" hidden></div><p id="realm"></p><div id="economy"><button id="reward">Daily reward</button><button id="mission">Daily mission</button><button id="buy">Buy +5 moves · 20 crystals</button><button id="buyshuffle">Buy shuffle · 10 crystals</button><button id="shuffle">Shuffle</button><button id="tutorial">Learn a move</button><button id="boost">+5 moves</button></div><p id="achievements"></p><p id="level"></p><p id="guardian" aria-live="polite" hidden></p><progress aria-label="Level progress" id="goal" max="1" value="0"></progress><p id="daily-progress" hidden aria-live="polite"></p><div class="stats"><div>Score<b id="score">0</b></div><div id="move-stat">Moves left<br><b id="moves">30</b><span id="limit"></span></div><div>Best<b id="best">0</b></div></div><div id="board" aria-label="Puzzle board"></div><p id="status" aria-live="polite"></p><div class="controls" id="classic" hidden><button data-act="left">←</button><button data-act="rotate">Rotate</button><button data-act="right">→</button><button data-act="drop">Drop</button></div><button id="next" hidden>Next level</button>  <button id="shake">Shake on</button> <button id="restart">New game</button> <button id="sound">Sound off</button><button id="music">Music off</button> <button id="motion" aria-pressed="false">Reduced motion auto</button> <button id="haptics" aria-pressed="true">Haptics on</button></main><script type="module">const N = 9, COLORS = 5;
 const STONE = -2;
 function runs(b, diagonal = false) {
     const out = [];
@@ -634,11 +634,12 @@ function campaignObstacles(level) {
     if (level < 7)
         return out;
     const walls = eternalStones(level);
+    // Guardian arenas retain the same quota and obstacle count, but use distinct layouts.
     const count = Math.min(24, 6 + Math.floor((level - 7) * .8));
+    const arena = level === 12 ? [10, 12, 14, 16, 28, 30, 32, 34, 46, 48, 50, 52, 64, 66, 68, 70] : level === 18 ? [9, 17, 18, 26, 27, 35, 36, 44, 45, 53, 54, 62, 63, 71, 10, 16, 64, 70] : level === 24 ? [0, 1, 7, 8, 9, 10, 16, 17, 63, 64, 70, 71, 72, 73, 79, 80, 3, 5, 75, 77] : [];
+    const slots = [...new Set([...arena, ...Array.from({ length: 81 }, (_, slot) => (slot * 17 + level * 11) % 81)])].filter(i => !walls.includes(i));
     for (let k = 0, slot = 0; k < count; slot++) {
-        const i = (slot * 17 + level * 11) % 81;
-        if (walls.includes(i))
-            continue;
+        const i = slots[slot];
         const kind = level < 13 ? 'ice' : level < 19 ? 'chain' : level < 25 ? 'obsidian' : ['ice', 'chain', 'obsidian'][k % 3];
         out[i] = { kind, hp: kind === 'chain' ? 1 : 2 };
         k++;
@@ -739,9 +740,11 @@ function levelMenu() {
         const first = r * 6;
         const stars = levels.slice(first, first + 6).map(l => Math.max(0, Math.min(3, Math.floor(Number(ratings[l.number - 1]) || 0))));
         const total = stars.reduce((sum, n) => sum + n, 0);
+        const mastery = total === 18 ? 'Perfect mastery' : stars.every(n => n > 0) ? 'Realm conquered · replay for mastery' : `${stars.filter(n => n > 0).length}/6 levels conquered`;
         return `<section class="kingdom" data-region="${r}">
       <header><h3>${name}</h3><span>${total} / 18 ★</span></header>
       <p>${guardians[r].name} · Level ${first + 6} · Cascade ×${guardians[r].chain}</p>
+      <p class="realm-mastery">${mastery}</p><progress aria-label="Kingdom mastery" max="18" value="${total}"></progress>
       <div>${stars.map((n, j) => {
             const i = first + j;
             const label = 'Level ' + (i + 1) + (j === 5 ? ', guardian' : '') + (i > unlocked ? ', locked' : ', ' + n + ' stars');
@@ -780,7 +783,7 @@ function introduceGuardian(r, replay = false) {
     </div>
   </div>
   <div class="duel">
-    ${r === 0 ? '<strong>Crystal Ward</strong><p>The Owl seals two gems. Match beside each seal or strike it with a booster to break it.</p>' : ''}
+    ${['<strong>Crystal Ward</strong><p>The Owl seals two gems. Match beside each seal or strike it with a booster to break it.</p>', '<strong>Frozen Grove</strong><p>Match the frozen jewels twice to break the ice. Collect the required gems and complete the cascade.</p>', '<strong>Binding Tide</strong><p>Chained jewels cannot be swapped. Match beside them or use a booster to release them.</p>', '<strong>Obsidian Forge</strong><p>Match on or beside obsidian twice to break it. Boosters deal extra damage.</p>', '<strong>Royal Trial</strong><p>Break a mixture of ice, chains and obsidian while collecting jewels and building a four-stage cascade.</p>'][r]}
     <button autofocus>${replay ? 'Resume' : 'Begin challenge'}</button>
   </div>`;
     function begin() {
@@ -929,6 +932,7 @@ function effects(hits, powers, source) { if (reducedMotion())
         p.style.width = (3 + k % 4) + 'px';
         p.style.height = (5 + k % 5) + 'px';
         p.style.boxShadow = '0 0 5px ' + (colors[boardSource[i]?.color] || '#fff');
+        p.style.background = `linear-gradient(135deg,#fff 0%,${colors[boardSource[i]?.color] || '#fff'} 42%,#24132c 100%)`;
         fragment.append(p);
         setTimeout(() => p.remove(), 480);
     }
@@ -1074,18 +1078,18 @@ function showProgress() {
         const done = combo >= l.guardianChain;
         guardian.dataset.done = String(done);
         const boss = guardians[Math.floor(level / 6)];
-        const label = done ? 'Cascade complete' : 'Cascade ×' + boss.chain + ' in one move';
+        const label = (done ? 'Cascade complete' : 'Cascade ×' + boss.chain + ' in one move') + ' · Wards ' + Math.min(broken, l.quota) + '/' + l.quota;
         const count = done ? '✓ ×' + combo : '×' + combo + ' / ' + boss.chain;
-        if (guardian.dataset.state !== level + '-' + combo) {
-            guardian.dataset.state = level + '-' + combo;
+        if (guardian.dataset.state !== level + '-' + combo + '-' + broken) {
+            guardian.dataset.state = level + '-' + combo + '-' + broken;
             guardian.innerHTML = `<button class="boss-image" aria-label="Replay guardian introduction"></button>
         <span><strong>${boss.name}</strong><small>${label}</small></span>
         <span class="chain-count" aria-label="Best cascade ${combo}">${count}</span>`;
         }
     }
-    const value = l.number === 6 ? (Math.min(1, score / l.target) + broken / 2) / 2 : breakTarget ? (Math.min(1, collected / l.amount) + Math.min(1, broken / breakTarget)) / 2 :
+    const value = l.number === 6 ? (Math.min(1, score / l.target) + Math.min(1, broken / 2)) / 2 : breakTarget ? (Math.min(1, collected / l.amount) + Math.min(1, broken / breakTarget)) / 2 :
         l.kind === 'score' ? score / l.target : l.kind === 'collect' ? collected / l.amount : combo / l.amount;
-    const base = Math.min(1, value);
+    const base = Math.max(0, Math.min(1, value));
     meter.value = l.guardianChain ? (base + Math.min(1, combo / l.guardianChain)) / 2 : base;
 }
 function reset() { cancelDrag(); refreshDebugBar(); finished = false; clearHint(); activeBonus = undefined; showBonuses(); const realm = realms[Math.floor(level / 6)]; realmArrival(document.body.dataset.realm, Math.floor(level / 6)); document.body.dataset.realm = String(Math.floor(level / 6)); document.body.style.setProperty("--realm", realm[1]); document.body.style.setProperty("--deep", realm[2]); $("#realm").textContent = realm[0]; $('#next').hidden = true; document.querySelector('#victory-dialog')?.remove(); document.querySelector('#victory-fall')?.remove(); epoch++; busy = false; selected = -1; score = 0; collected = 0; combo = 0; obstacles = mode === 'quest' ? campaignObstacles(level + 1) : {}; breakTarget = mode === 'quest' ? levels[level].quota : 0; broken = 0; moves = mode === 'quest' ? levels[level].moves : 30; $('#level').textContent = mode === 'quest' ? `Level ${level + 1} / 30 • ${objective()}` : mode === 'classic' ? 'Endless classic' : 'Daily challenge'; dailyDay = new Date().toISOString().slice(0, 10); showDaily(); rng = mode === 'daily' ? seeded(Number(dailyDay.replaceAll('-', ''))) : Math.random; moveLimit = moves; board = freshBoard(); classic = new Classic(rng); $('#classic').style.display = mode === 'classic' ? 'flex' : 'none'; document.querySelectorAll('[data-mode]').forEach(b => b.classList.toggle('active', b.dataset.mode === mode)); msg(mode === 'classic' ? 'Rotate falling triples. Match three in any direction.' : mode === 'quest' && level === 5 ? 'Match beside the purple seals to break the Owl’s ward.' : mode === 'quest' && levels[level].guardianChain ? 'Trigger consecutive matches in one move to defeat the guardian.' : board.some(g => g.color === STONE) ? 'Eternal Stones stay fixed. Match around them.' : 'Swap adjacent jewels to match three or more.'); render(); scheduleHint(); }
