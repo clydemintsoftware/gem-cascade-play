@@ -404,10 +404,27 @@ body[data-game-mode="quest"]:is([data-realm="5"],[data-realm="6"],[data-realm="7
 #duel-boards{display:grid;gap:8px;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
 #duel-boards section{min-width:0;width:100%;margin:0;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:2.8em 2em auto;align-content:start}
 #duel-boards section>strong{display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.1;font-size:clamp(13px,3.8vw,18px)}
+#duel-boards section>p{position:relative}
+.duel-grid .combo-banner{text-align:center;font-size:clamp(12px,3.2vw,18px)}
+body[data-reduced-motion=true] #guardian-duel *{transition:none!important;animation:none!important}
+.duel-gain{position:absolute;bottom:90%;left:50%;translate:-50% 0;background:#101d35;color:#ffdb85;border-radius:8px;padding:1px 6px;white-space:nowrap;pointer-events:none;font-weight:bold}
 #duel-boards section>p{margin:0;text-align:center;font-variant-numeric:tabular-nums}
 #duel-boards .duel-grid{box-sizing:border-box;width:100%;min-width:0;min-height:0;aspect-ratio:1;position:relative;touch-action:none;display:grid;grid-template:repeat(6,minmax(0,1fr))/repeat(6,minmax(0,1fr));gap:1px;padding:3px;border:2px solid #b99958;border-radius:12px;background:#080d1d;box-shadow:inset 0 0 14px #0009;overflow:hidden;isolation:isolate}
 #duel-boards .duel-grid>.cell{appearance:none;-webkit-appearance:none;display:block;box-sizing:border-box;width:100%;height:100%;min-width:0;min-height:0;max-width:none;max-height:none;aspect-ratio:auto;margin:0;padding:0;position:relative}
 #duel-boards .duel-grid>.cell>svg{position:absolute;inset:0;display:block;width:100%;height:100%}
+@media(orientation:landscape) and (max-height:540px) and (min-width:620px){
+ #guardian-duel[open]{display:grid;width:min(97vw,900px);max-height:98dvh;padding:6px 10px;grid-template-columns:minmax(150px,1fr) min(65vw,calc(196dvh - 160px));grid-template-rows:auto auto 1fr auto auto auto;column-gap:14px;align-items:center;text-align:center}
+ #guardian-duel h2{grid-area:1/1;font-size:17px;margin:0}
+ #duel-portrait{grid-area:2/1;width:min(22dvh,104px);margin:3px auto}
+ #duel-mood{grid-area:3/1;margin:0;font-size:13px;min-height:0}
+ #duel-status{grid-area:4/1;font-size:14px;margin:4px 0}
+ #duel-retry{grid-area:5/1}
+ #duel-close{grid-area:6/1}
+ #guardian-duel>div:has(progress){grid-area:1/2}
+ #duel-boards{grid-area:2/2/7/3}
+ #duel-boards section{grid-template-rows:20px 22px auto}
+ #duel-boards section>strong{font-size:15px}
+}
 
 </style>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -418,8 +435,8 @@ body[data-game-mode="quest"]:is([data-realm="5"],[data-realm="6"],[data-realm="7
 <button id="adventure" aria-label="Play Adventure"></button>
 <button id="enter" aria-label="Continue Campaign"></button>
 <button id="daily-start" aria-label="Daily Challenge"></button>
-<small>ClydeMint Software · v0.17.1</small>
-</div></section><main><small style="display:block;font-size:10px;letter-spacing:0">0.17.1 · 60abfa6 · 2026-12-18T18:56:41.614Z</small><small>CLYDEMINT SOFTWARE</small><h1>GEM CASCADE</h1><small>THE CELESTIAL MATCH FOUR EXPERIENCE</small><nav><button data-mode="quest">Quest</button><button data-mode="daily">Daily</button></nav><button id="levels">Campaign map</button><p id="realm"></p><div id="economy"><section id="calendar" aria-labelledby="calendar-title">
+<small>ClydeMint Software · v0.17.2</small>
+</div></section><main><small style="display:block;font-size:10px;letter-spacing:0">0.17.2 · ebc5b27 · 2026-12-18T21:23:29.653Z</small><small>CLYDEMINT SOFTWARE</small><h1>GEM CASCADE</h1><small>THE CELESTIAL MATCH FOUR EXPERIENCE</small><nav><button data-mode="quest">Quest</button><button data-mode="daily">Daily</button></nav><button id="levels">Campaign map</button><p id="realm"></p><div id="economy"><section id="calendar" aria-labelledby="calendar-title">
 <header><strong id="calendar-title">Daily treasure</strong><span id="balance"></span></header>
 <ol id="stamps"></ol>
 <button id="reward">Claim daily reward</button>
@@ -1619,6 +1636,11 @@ function motion(before, after, host = $('#board'), size = 9) {
     const stepY = cells[size].getBoundingClientRect().top - origin.top;
     const retained = new Set(after);
     const refill = before.some(g => !retained.has(g));
+    // Spawn a stack above each column so refills never start on top of one another.
+    const existing = new Set(before);
+    const incoming = Array(size).fill(0);
+    after.forEach((g, i) => { if (g.color >= 0 && !g.power && !existing.has(g))
+        incoming[i % size]++; });
     const used = new Set();
     after.forEach((gem, i) => {
         if (gem.color < 0)
@@ -1629,8 +1651,14 @@ function motion(before, after, host = $('#board'), size = 9) {
         const el = cells[i].querySelector('svg');
         if (!el)
             return;
+        if (j < 0 && gem.power) {
+            // A power gem forms on the board rather than entering from above.
+            el.animate([{ transform: 'scale(.55)', opacity: .5 }, { transform: 'scale(1.14)', offset: .7 },
+                { transform: 'scale(1)', opacity: 1 }], { duration: 240 });
+            return;
+        }
         const dx = j < 0 ? 0 : (j % size - i % size) * stepX;
-        const dy = ((j < 0 ? -1 : Math.floor(j / size)) - Math.floor(i / size)) * stepY;
+        const dy = (j < 0 ? -incoming[i % size] : Math.floor(j / size) - Math.floor(i / size)) * stepY;
         if (!dx && !dy)
             return;
         const from = { transform: `translate(${dx}px,${dy}px)` };
@@ -1794,7 +1822,7 @@ let hinted;
 let hintTimer;
 function clearHint() { clearTimeout(hintTimer); hinted = undefined; document.querySelectorAll('.hinted').forEach(el => el.classList.remove('hinted')); }
 function scheduleHint() { clearHint(); hintTimer = setTimeout(() => { if (finished)
-    return; if ($('#boss-intro') || drag || busy || moves <= 0 || !$('#intro').hidden || document.hidden) {
+    return; if ($('#boss-intro') || controls.active() || busy || moves <= 0 || !$('#intro').hidden || document.hidden) {
     scheduleHint();
     return;
 } hinted = allowedSwaps(legalMoves(board), obstacles)[0]; if (hinted) {
@@ -1844,7 +1872,7 @@ function reset() {
     silenceChime?.();
     if (ambience && !document.hidden && $('#intro').hidden)
         switchLandscape(ctx, campaignRealmIndex(level));
-    cancelDrag();
+    controls.cancel();
     refreshDebugBar();
     finished = false;
     clearHint();
@@ -2089,18 +2117,6 @@ async function choose(i) {
 }
 const grid = $('#board');
 const cellAt = (el) => Number(el?.closest('[data-i]')?.dataset.i ?? -1);
-let drag;
-function cancelDrag() {
-    if (!drag)
-        return;
-    const { id, origin, target } = drag;
-    drag = undefined;
-    origin.classList.remove('dragging');
-    origin.style.removeProperty('--drag');
-    target?.classList.remove('swap-target');
-    if (grid.hasPointerCapture(id))
-        grid.releasePointerCapture(id);
-}
 function swipeTarget(d, e, size = 9, currentBoard = board) {
     const dx = e.clientX - d.x, dy = e.clientY - d.y;
     const x = Math.abs(dx), y = Math.abs(dy);
@@ -2114,17 +2130,6 @@ function swipeTarget(d, e, size = 9, currentBoard = board) {
         return -1;
     return to;
 }
-grid.addEventListener('pointerdown', e => {
-    if (!e.isPrimary || e.button !== 0 || busy || finished || moves <= 0)
-        return;
-    const from = cellAt(e.target);
-    if (from < 0 || board[from].color === STONE)
-        return;
-    cancelDrag();
-    const origin = grid.children[from];
-    drag = { id: e.pointerId, from, x: e.clientX, y: e.clientY, size: origin.getBoundingClientRect().width, origin, epoch };
-    grid.setPointerCapture(e.pointerId);
-});
 // Both board sizes use the same directional threshold and finger-follow feedback.
 function updateDragFeedback(host, d, e, size = 9, currentBoard = board) {
     const to = swipeTarget(d, e, size, currentBoard);
@@ -2143,38 +2148,62 @@ function updateDragFeedback(host, d, e, size = 9, currentBoard = board) {
     const distance = Math.min(d.size * .32, Math.abs(horizontal ? e.clientX - d.x : e.clientY - d.y) * .55);
     d.origin.style.setProperty('--drag', `translate${horizontal ? 'X' : 'Y'}(${Math.sign(to - d.from) * distance}px)`);
 }
-grid.addEventListener('pointermove', e => {
-    const d = drag;
-    if (!d || d.id !== e.pointerId)
-        return;
-    updateDragFeedback(grid, d, e);
-});
-grid.addEventListener('pointerup', e => {
-    const d = drag;
-    if (!d || d.id !== e.pointerId)
-        return;
-    cancelDrag();
-    if (d.epoch !== epoch || busy || finished || moves <= 0)
-        return;
-    const to = swipeTarget(d, e);
-    if (to < 0)
-        return;
-    if (to !== d.from && !activeBonus)
-        selected = d.from;
-    void choose(to);
-});
-for (const event of ['pointercancel', 'lostpointercapture']) {
-    grid.addEventListener(event, e => { if (drag?.id === e.pointerId)
-        cancelDrag(); });
+function bindBoard(host, size, read, blocked, indexOf, activate) {
+    let drag;
+    function cancel() {
+        if (!drag)
+            return;
+        const { origin, target, id } = drag;
+        drag = undefined;
+        origin.classList.remove('dragging');
+        origin.style.removeProperty('--drag');
+        target?.classList.remove('swap-target');
+        if (host.hasPointerCapture(id))
+            host.releasePointerCapture(id);
+    }
+    host.addEventListener('pointerdown', e => {
+        if (!e.isPrimary || e.button !== 0 || blocked())
+            return;
+        const from = indexOf(e.target);
+        if (!read()[from] || read()[from].color === STONE)
+            return;
+        cancel();
+        const origin = host.children[from];
+        drag = { id: e.pointerId, from, x: e.clientX, y: e.clientY, size: origin.getBoundingClientRect().width, origin };
+        host.setPointerCapture(e.pointerId);
+    });
+    host.addEventListener('pointermove', e => {
+        if (drag?.id === e.pointerId)
+            updateDragFeedback(host, drag, e, size, read());
+    });
+    host.addEventListener('pointerup', e => {
+        const d = drag;
+        if (!d || d.id !== e.pointerId)
+            return;
+        cancel();
+        if (blocked())
+            return;
+        const to = swipeTarget(d, e, size, read());
+        if (to >= 0)
+            activate(to, to === d.from ? undefined : d.from);
+    });
+    for (const event of ['pointercancel', 'lostpointercapture'])
+        host.addEventListener(event, e => { if (drag?.id === e.pointerId)
+            cancel(); });
+    window.addEventListener('blur', cancel);
+    host.addEventListener('click', e => {
+        if (e.detail !== 0 || blocked())
+            return;
+        const i = indexOf(e.target);
+        if (i >= 0)
+            activate(i);
+    });
+    return { cancel, active: () => !!drag, dispose() { cancel(); window.removeEventListener('blur', cancel); } };
 }
-window.addEventListener('blur', cancelDrag);
-grid.addEventListener('click', e => {
-    // Pointer activation is handled above. Preserve keyboard and assistive clicks.
-    if (e.detail !== 0)
-        return;
-    const i = cellAt(e.target);
-    if (i >= 0)
-        void choose(i);
+const controls = bindBoard(grid, 9, () => board, () => busy || finished || moves <= 0, cellAt, (to, from) => {
+    if (from !== undefined && !activeBonus)
+        selected = from;
+    void choose(to);
 });
 document.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => { mode = b.dataset.mode; reset(); });
 $('#restart').onclick = reset;
@@ -2738,42 +2767,90 @@ function openDuelPrototype(index = 35, campaign = false) {
         const host = get(side === 'player' ? '#duel-player .duel-grid' : '#duel-rival .duel-grid');
         host.innerHTML = b.map((g, i) => side === 'player' ? '<button type="button" class="cell ' + (i === picked ? 'selected' : '') + '" data-duel-index="' + i + '" aria-label="' + jewelLabels[g.color] + ' ' + (Math.floor(i / 6) + 1) + ',' + (i % 6 + 1) + (g.power ? ' ' + g.power : '') + '">' + drawGem(g) + '</button>' : '<div class="cell duel-gem ' + (highlight.includes(i) ? 'selected' : '') + '" aria-hidden="true">' + drawGem(g) + '</div>').join('');
     };
-    const render = () => { if (!playerBusy && !gesture)
-        paint('player', state.player); if (!locked)
-        paint('guardian', state.guardian); get('#duel-player-score').textContent = state.playerScore + ' / ' + state.target; get('#duel-rival-score').textContent = state.guardianScore + ' / ' + state.target; const mood = duelMood(state); get('#duel-player-progress').value = state.playerScore; get('#duel-rival-progress').value = state.guardianScore; const portrait = get('#duel-portrait'); portrait.dataset.mood = mood; if (mood !== lastMood) {
-        lastMood = mood;
-        portrait.style.filter = mood === 'desperate' ? 'brightness(1.4) saturate(1.6)' : mood === 'defeated' ? 'grayscale(1) opacity(.45)' : mood === 'confident' ? 'drop-shadow(0 0 12px #9ceaff)' : 'none';
-        if (!reducedMotion())
-            portrait.animate([{ transform: 'scale(1)' }, { transform: mood === 'desperate' ? 'scale(1.12) rotate(-4deg)' : 'scale(1.08)' }, { transform: 'scale(1)' }], { duration: 650 });
-    } get('#duel-mood').textContent = ({ focused: 'Your opponent watches your every move.', confident: profile.taunt, desperate: reactions[0], victorious: reactions[1], defeated: reactions[2] })[mood]; if (state.winner && !announcedWinner) {
-        announcedWinner = true;
-        if (sound) {
-            try {
-                for (const hz of (state.winner === 'player' ? [523, 659, 784, 1047] : [196, 147, 98]))
-                    bell(hz, .65, .018);
-            }
-            catch { }
+    const shown = { player: 0, guardian: 0 };
+    const displayScore = (side, points, wave = 0) => {
+        const prefix = side === 'player' ? '#duel-player' : '#duel-rival';
+        const label = get(prefix + '-score');
+        const gain = points - shown[side];
+        shown[side] = points;
+        label.textContent = points + ' / ' + state.target;
+        get(prefix + '-progress').value = points;
+        if (gain > 0 && !reducedMotion()) {
+            const pop = document.createElement('span');
+            pop.className = 'duel-gain';
+            pop.setAttribute('aria-hidden', 'true');
+            pop.textContent = (wave > 1 ? '×' + wave + ' · ' : '') + '+' + gain;
+            label.append(pop);
+            pop.animate([{ transform: 'translateY(0)', opacity: 1 }, { transform: 'translateY(-16px)', opacity: 0 }], { duration: 520 }).onfinish = () => pop.remove();
         }
-        if (!reducedMotion())
-            d.animate([{ transform: 'scale(.98)', filter: 'brightness(.8)' }, { transform: 'scale(1)', filter: 'brightness(1.25)' }, { transform: 'scale(1)', filter: 'brightness(1)' }], { duration: 850 });
-    } d.dataset.outcome = state.winner || ''; d.dataset.tension = finalStretch(state) && !state.winner ? 'high' : 'normal'; get('#duel-status').textContent = state.winner ? (state.winner === 'player' ? 'Victory!' : 'Defeat — try again.') : finalStretch(state) ? 'FINAL STRETCH!' : 'First to ' + state.target.toLocaleString() + ' points wins.'; };
+    };
+    const render = () => {
+        // Only reveal the winning reaction once its last wave lands.
+        if (state.winner && (state.winner === 'player' ? playerBusy : locked))
+            return;
+        const visible = { ...state, playerScore: shown.player, guardianScore: shown.guardian };
+        const mood = duelMood(visible);
+        const portrait = get('#duel-portrait');
+        portrait.dataset.mood = mood;
+        if (mood !== lastMood) {
+            lastMood = mood;
+            portrait.style.filter = mood === 'desperate' ? 'brightness(1.4) saturate(1.6)' : mood === 'defeated' ? 'grayscale(1) opacity(.45)' : mood === 'confident' ? 'drop-shadow(0 0 12px #9ceaff)' : 'none';
+            if (!reducedMotion())
+                portrait.animate([{ transform: 'scale(1)' }, { transform: mood === 'desperate' ? 'scale(1.12) rotate(-4deg)' : 'scale(1.08)' }, { transform: 'scale(1)' }], { duration: 650 });
+        }
+        if (get('#duel-mood').dataset.mood !== mood) {
+            get('#duel-mood').dataset.mood = mood;
+            get('#duel-mood').textContent = ({ focused: 'Your opponent watches your every move.', confident: profile.taunt, desperate: reactions[0], victorious: reactions[1], defeated: reactions[2] })[mood];
+        }
+        if (state.winner && !announcedWinner) {
+            controls.cancel();
+            get('#duel-retry').textContent = 'Try again';
+            announcedWinner = true;
+            if (haptics)
+                navigator.vibrate?.(state.winner === 'player' ? [25, 45, 55] : 35);
+            if (sound) {
+                try {
+                    for (const hz of (state.winner === 'player' ? [523, 659, 784, 1047] : [196, 147, 98]))
+                        bell(hz, .65, .018);
+                }
+                catch { }
+            }
+            if (!reducedMotion())
+                get('#duel-status').animate([{ transform: 'scale(.85)', opacity: 0 }, { transform: 'scale(1)', opacity: 1 }], { duration: 360, easing: 'ease-out' });
+        }
+        d.dataset.outcome = state.winner || '';
+        d.dataset.tension = finalStretch(visible) && !state.winner ? 'high' : 'normal';
+        const status = state.winner ? (state.winner === 'player' ? 'Victory!' : 'Defeat — try again.') : finalStretch(visible) ? 'Final stretch · ' + (shown.player >= shown.guardian ? 'You need ' : name + ' needs ') + (state.target - Math.max(shown.player, shown.guardian)) + ' points!' : 'First to ' + state.target.toLocaleString() + ' points wins.';
+        if (get('#duel-status').textContent !== status)
+            get('#duel-status').textContent = status;
+    };
     let playerBusy = false;
     const animateDuel = async (side, before, i, j, result, token) => {
         const host = get(side === 'player' ? '#duel-player .duel-grid' : '#duel-rival .duel-grid');
+        const current = () => d.open && token === serial;
         let frame = swap(before, i, j);
         paint(side, frame);
         motion(before, frame, host, 6);
         await wait(reducedMotion() ? 40 : 250);
         for (let k = 0; k < result.frames.length; k++) {
-            if (!d.open || token !== serial)
+            if (!current())
                 return;
             const effect = result.effects[k];
             for (const n of effect.hits)
                 host.children[n]?.classList.add('burst');
             effects(effect.hits, effect.powers, k + 1, host, frame);
-            feedback(k + 1, effect.powers.length);
+            displayScore(side, shown[side] + effect.points, k + 1);
+            if (!state.winner)
+                render();
+            if (side === 'player') {
+                feedback(k + 1, effect.powers.length);
+                if (haptics)
+                    navigator.vibrate?.(effect.powers.length ? [15, 25, 25] : Math.min(35, 18 + k * 5));
+            }
+            else if (sound)
+                bell(294 + k * 33, .16, .014);
             await wait(reducedMotion() ? 40 : 460);
-            if (!d.open || token !== serial)
+            if (!current())
                 return;
             const next = result.frames[k];
             paint(side, next);
@@ -2781,107 +2858,83 @@ function openDuelPrototype(index = 35, campaign = false) {
             frame = next;
             await wait(reducedMotion() ? 40 : 250);
         }
+        if (current() && frame !== result.state[side])
+            paint(side, result.state[side]);
     };
-    const chooseDuel = async (i) => { if (state.winner || playerBusy)
-        return; if (picked < 0) {
-        if (sound)
-            bell(880, .11, .035);
-        picked = i;
-        paint('player', state.player);
-        return;
-    } const j = picked; picked = -1; if (!adjacent(i, j, 6)) {
-        picked = i;
-        paint('player', state.player);
-        return;
-    } const before = state.player, result = duelMove(state, 'player', j, i, playerRandom); if (!result) {
-        render();
-        return;
-    } playerBusy = true; const token = serial; state = result.state; await animateDuel('player', before, j, i, result, token); if (!d.open || token !== serial)
-        return; playerBusy = false; render(); if (campaign && state.winner === 'player' && !rewarded) {
-        rewarded = true;
-        finished = true;
-        clearHint();
-        score = state.playerScore;
-        unlocked = Math.max(unlocked, Math.min(levels.length - 1, index + 1));
-        ratings[index] = Math.max(ratings[index] || 0, 3);
-        try {
-            gameStorage.setItem('gem-level', String(unlocked));
-            gameStorage.setItem('gem-stars', JSON.stringify(ratings));
+    const chooseDuel = async (i) => {
+        if (state.winner || playerBusy)
+            return;
+        if (picked < 0) {
+            if (sound)
+                bell(880, .11, .035);
+            picked = i;
+            paint('player', state.player);
+            return;
         }
-        catch { }
-        ;
-        showProfile();
-        const prior = currentWallet(), paid = complete(prior, index);
-        saveWallet(paid);
-        get('#duel-retry').hidden = true;
-        get('#duel-close').textContent = 'Continue';
-        get('#duel-close').onclick = () => { d.close(); celebrate(3, 0, paid.crystals - prior.crystals); };
-    } };
-    const playerHost = get('#duel-player .duel-grid');
-    let gesture;
-    const cancelDuelDrag = () => {
-        if (!gesture)
+        const j = picked;
+        picked = -1;
+        if (!adjacent(i, j, 6)) {
+            picked = i;
+            paint('player', state.player);
             return;
-        const { id, origin, target } = gesture;
-        gesture = undefined;
-        origin.classList.remove('dragging');
-        origin.style.removeProperty('--drag');
-        target?.classList.remove('swap-target');
-        if (playerHost.hasPointerCapture(id))
-            playerHost.releasePointerCapture(id);
+        }
+        const before = state.player, result = duelMove(state, 'player', j, i, playerRandom);
+        if (!result) {
+            paint('player', before);
+            if (!reducedMotion())
+                for (const n of [i, j]) {
+                    const offset = (n === i ? j - i : i - j);
+                    const axis = Math.abs(offset) === 1 ? 'X' : 'Y';
+                    get('#duel-player .duel-grid').children[n].animate([
+                        { transform: 'none' }, { transform: 'translate' + axis + '(' + Math.sign(offset) * 24 + '%)' }, { transform: 'none' }
+                    ], { duration: 180 });
+                }
+            return;
+        }
+        playerBusy = true;
+        const token = serial;
+        state = result.state;
+        // Commit the result before yielding to animation, even if the tab closes.
+        if (campaign && state.winner === 'player' && !rewarded) {
+            rewarded = true;
+            finished = true;
+            clearHint();
+            score = state.playerScore;
+            unlocked = Math.max(unlocked, Math.min(levels.length - 1, index + 1));
+            ratings[index] = Math.max(ratings[index] || 0, 3);
+            try {
+                gameStorage.setItem('gem-level', String(unlocked));
+                gameStorage.setItem('gem-stars', JSON.stringify(ratings));
+            }
+            catch { }
+            ;
+            showProfile();
+            const prior = currentWallet(), paid = complete(prior, index);
+            saveWallet(paid);
+            get('#duel-retry').hidden = true;
+            get('#duel-close').textContent = 'Continue';
+            get('#duel-close').onclick = () => { d.close(); celebrate(3, 0, paid.crystals - prior.crystals); };
+        }
+        await animateDuel('player', before, j, i, result, token);
+        if (!d.open || token !== serial)
+            return;
+        playerBusy = false;
+        render();
     };
-    playerHost.addEventListener('pointerdown', e => {
-        if (playerBusy || state.winner || !e.isPrimary || e.button !== 0)
-            return;
-        const origin = e.target.closest('[data-duel-index]');
-        if (!origin)
-            return;
-        cancelDuelDrag();
-        gesture = { id: e.pointerId, from: Number(origin.dataset.duelIndex), x: e.clientX, y: e.clientY, size: origin.getBoundingClientRect().width, origin, epoch: serial };
-        playerHost.setPointerCapture(e.pointerId);
-    });
-    playerHost.addEventListener('pointermove', e => {
-        if (gesture?.id === e.pointerId)
-            updateDragFeedback(playerHost, gesture, e, 6, state.player);
-    });
-    playerHost.addEventListener('pointerup', e => {
-        const g = gesture;
-        if (!g || g.id !== e.pointerId)
-            return;
-        cancelDuelDrag();
-        if (g.epoch !== serial || playerBusy || state.winner)
-            return;
-        const to = swipeTarget(g, e, 6, state.player);
-        if (to < 0)
-            return;
-        if (to !== g.from)
-            picked = g.from;
-        void chooseDuel(to);
-    });
-    for (const event of ['pointercancel', 'lostpointercapture'])
-        playerHost.addEventListener(event, e => {
-            if (gesture?.id === e.pointerId)
-                cancelDuelDrag();
-        });
-    window.addEventListener('blur', cancelDuelDrag);
-    playerHost.addEventListener('click', e => {
-        if (e.detail !== 0)
-            return;
-        const cell = e.target.closest('[data-duel-index]');
-        if (cell)
-            void chooseDuel(Number(cell.dataset.duelIndex));
-    });
+    const controls = bindBoard(get('#duel-player .duel-grid'), 6, () => state.player, () => playerBusy || !!state.winner, el => Number(el.closest('[data-duel-index]')?.dataset.duelIndex ?? -1), (to, from) => { if (from !== undefined)
+        picked = from; void chooseDuel(to); });
     let beat = 0;
-    const tensionTimer = setInterval(() => { if (!d.open || state.winner || document.hidden || !sound || !finalStretch(state))
+    const tensionTimer = setInterval(() => { if (!d.open || state.winner || document.hidden || !sound || d.dataset.tension !== 'high')
         return; try {
         bell(beat++ % 2 ? 110 : 82, .16, .025);
     }
     catch { } }, 420);
-    const timer = setInterval(() => { if (!d.open || state.winner || locked || document.hidden)
+    const startTimer = () => setInterval(() => { if (!d.open || state.winner || locked || document.hidden)
         return; const move = guardianMove(state.guardian, profile.skill, decisionRandom); if (!move)
         return; locked = true; const token = serial; paint('guardian', state.guardian, move); setTimeout(async () => { if (!d.open || token !== serial)
-        return; if (state.winner) {
+        return; if (state.winner || document.hidden) {
         locked = false;
+        paint('guardian', state.guardian);
         render();
         return;
     } const before = state.guardian, result = duelMove(state, 'guardian', ...move, guardianRandom); if (result) {
@@ -2889,8 +2942,32 @@ function openDuelPrototype(index = 35, campaign = false) {
         await animateDuel('guardian', before, ...move, result, token);
     } if (!d.open || token !== serial)
         return; locked = false; render(); }, reducedMotion() ? 0 : 650); }, profile.delay);
-    get('#duel-retry').onclick = () => { if (rewarded)
-        return; cancelDuelDrag(); serial++; locked = false; playerBusy = false; picked = -1; announcedWinner = false; state = createDuel(Date.now(), profile.target); playerRandom = seeded(Date.now() + 1); guardianRandom = seeded(Date.now() + 1); decisionRandom = seeded(Date.now() + 2); render(); };
+    let timer = startTimer();
+    const resetView = () => {
+        paint('player', state.player);
+        paint('guardian', state.guardian);
+        displayScore('player', 0);
+        displayScore('guardian', 0);
+        get('#duel-retry').textContent = 'Restart duel';
+        render();
+    };
+    get('#duel-retry').onclick = () => {
+        if (rewarded)
+            return;
+        controls.cancel();
+        clearInterval(timer);
+        timer = startTimer();
+        serial++;
+        locked = false;
+        playerBusy = false;
+        picked = -1;
+        announcedWinner = false;
+        state = createDuel(Date.now(), profile.target);
+        playerRandom = seeded(Date.now() + 1);
+        guardianRandom = seeded(Date.now() + 1);
+        decisionRandom = seeded(Date.now() + 2);
+        resetView();
+    };
     get('#duel-close').onclick = () => { if (campaign) {
         d.close();
         $('#levels').click();
@@ -2898,9 +2975,9 @@ function openDuelPrototype(index = 35, campaign = false) {
     else
         d.close(); };
     d.addEventListener('cancel', event => { event.preventDefault(); get('#duel-close').click(); });
-    d.addEventListener('close', () => { cancelDuelDrag(); window.removeEventListener('blur', cancelDuelDrag); clearInterval(timer); clearInterval(tensionTimer); serial++; d.remove(); }, { once: true });
+    d.addEventListener('close', () => { controls.dispose(); clearInterval(timer); clearInterval(tensionTimer); serial++; d.remove(); }, { once: true });
     d.showModal();
-    render();
+    resetView();
 }
 const duelPreviewButton = document.createElement('button');
 duelPreviewButton.textContent = 'Guardian Duel · Preview';
