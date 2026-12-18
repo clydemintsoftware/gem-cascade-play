@@ -391,7 +391,7 @@ body[data-realm="9"],[data-region="9"]{--panel:99.77%;--light:#97baff;--kingdoms
 <button id="enter" aria-label="Continue Campaign"></button>
 <button id="daily-start" aria-label="Daily Challenge"></button>
 <small>ClydeMint Software · v0.17.0</small>
-</div></section><main><small style="display:block;font-size:10px;letter-spacing:0">0.17.0 · 5cfdcca · 2026-12-18T15:27:29.356Z</small><small>CLYDEMINT SOFTWARE</small><h1>GEM CASCADE</h1><small>THE CELESTIAL MATCH FOUR EXPERIENCE</small><nav><button data-mode="quest">Quest</button><button data-mode="daily">Daily</button></nav><button id="levels">Campaign map</button><p id="realm"></p><div id="economy"><section id="calendar" aria-labelledby="calendar-title">
+</div></section><main><small style="display:block;font-size:10px;letter-spacing:0">0.17.0 · 563092f · 2026-12-18T15:34:48.709Z</small><small>CLYDEMINT SOFTWARE</small><h1>GEM CASCADE</h1><small>THE CELESTIAL MATCH FOUR EXPERIENCE</small><nav><button data-mode="quest">Quest</button><button data-mode="daily">Daily</button></nav><button id="levels">Campaign map</button><p id="realm"></p><div id="economy"><section id="calendar" aria-labelledby="calendar-title">
 <header><strong id="calendar-title">Daily treasure</strong><span id="balance"></span></header>
 <ol id="stamps"></ol>
 <button id="reward">Claim daily reward</button>
@@ -859,7 +859,7 @@ function damageObstacles(raw, hits, direct = false) {
     for (const [key, o] of Object.entries(raw)) {
         const i = Number(key);
         const adjacent = hits.some(j => Math.abs(i % 9 - j % 9) + Math.abs(Math.floor(i / 9) - Math.floor(j / 9)) === 1);
-        const damage = hits.includes(i) || ((o.kind === 'obsidian' || o.kind === 'chain') && adjacent);
+        const damage = hits.includes(i) || (adjacent);
         const hp = o.hp - (damage ? (direct ? 2 : 1) : 0);
         if (hp <= 0)
             broken++;
@@ -868,7 +868,7 @@ function damageObstacles(raw, hits, direct = false) {
     }
     return { obstacles: out, broken };
 }
-function allowedSwaps(moves, obstacles) { return moves.filter(([i, j]) => obstacles[i]?.kind !== 'chain' && obstacles[j]?.kind !== 'chain'); }
+function allowedSwaps(moves, obstacles) { return moves.filter(([i, j]) => !['ice', 'chain'].includes(obstacles[i]?.kind) && !['ice', 'chain'].includes(obstacles[j]?.kind)); }
 // Resolve the guardian reaction once per wave. Secondary hits never trigger another reaction.
 function guardianDamage(level, raw, hits, wave, direct = false) {
     const result = damageObstacles(raw, hits, direct);
@@ -1653,7 +1653,7 @@ function render(anim = '', hits = [], override) {
     const b = override ?? board;
     $('#board').innerHTML = b.map((g, i) => g.color === STONE ?
         `<button disabled data-i="${i}" class="cell stone" aria-label="Eternal Stone, permanent block"></button>` :
-        `<button class="cell ${i === selected ? 'selected' : ''} ${hinted?.includes(i) ? 'hinted' : ''} ${anim === 'burst' && !hits.includes(i) ? '' : anim}" data-i="${i}" aria-label="${jewelLabels[g.color] || 'Empty'} ${Math.floor(i / 9) + 1},${i % 9 + 1}${g.power ? ' ' + g.power : ''}">${drawGem(g)}${obstacles[i] ? `<span class="obstacle ${obstacles[i].kind}${level === 5 ? " owl-seal" : ""}" aria-label="${obstacles[i].kind}, ${obstacles[i].hp} hits remaining">${level === 5 ? '✧' : obstacles[i].kind === 'chain' ? '⛓' : obstacles[i].kind === 'ice' ? `❄<b style="position:absolute;right:2px;bottom:2px;background:#103b59;color:white;border:1px solid #b8efff;border-radius:50%;width:18px;height:18px;line-height:16px;font-size:12px;text-align:center">${obstacles[i].hp}</b>` : '◆'}</span>` : ''}</button>`).join('');
+        `<button class="cell ${i === selected ? 'selected' : ''} ${hinted?.includes(i) ? 'hinted' : ''} ${anim === 'burst' && !hits.includes(i) ? '' : anim}" data-i="${i}" aria-label="${jewelLabels[g.color] || 'Empty'} ${Math.floor(i / 9) + 1},${i % 9 + 1}${g.power ? ' ' + g.power : ''}">${drawGem(g)}${obstacles[i] ? `<span class="obstacle ${obstacles[i].kind}${level === 5 ? " owl-seal" : ""}" aria-label="${obstacles[i].kind}, ${obstacles[i].hp} hits remaining">${level === 5 ? '✧' : obstacles[i].kind === 'chain' ? '⛓' : obstacles[i].kind === 'ice' ? `<span aria-hidden="true" style="position:absolute;inset:0;border-radius:inherit;background:${obstacles[i].hp > 1 ? 'linear-gradient(135deg,#d8f8ffb0,#398ac966)' : 'linear-gradient(125deg,transparent 44%,#eaffff 45%,transparent 48%),linear-gradient(55deg,transparent 48%,#eaffff 49%,transparent 52%)'};pointer-events:none"></span>❄<b style="position:absolute;right:2px;bottom:2px;background:#103b59;color:white;border:1px solid #b8efff;border-radius:50%;width:18px;height:18px;line-height:16px;font-size:12px;text-align:center">${obstacles[i].hp}</b>` : '◆'}</span>` : ''}</button>`).join('');
     updateCounter('#score', score);
     $('#moves').textContent = String(moves);
     $('#limit').textContent = ' / ' + moveLimit;
@@ -1786,7 +1786,7 @@ function reset() {
     moveLimit = moves;
     board = freshBoard();
     document.querySelectorAll('[data-mode]').forEach(b => b.classList.toggle('active', b.dataset.mode === mode));
-    msg(mode === 'quest' && level === 5 ? 'Match beside the purple seals to break the Owl’s ward.' : mode === 'quest' && levels[level].guardianChain ? 'Trigger consecutive matches in one move to defeat the guardian.' : board.some(g => g.color === STONE) ? 'Eternal Stones stay fixed. Match around them.' : 'Swap adjacent jewels to match three or more.');
+    msg(mode === 'quest' && level === 5 ? 'Match beside the purple seals to break the Owl’s ward.' : mode === 'quest' && levels[level].guardianChain ? 'Trigger consecutive matches in one move to defeat the guardian.' : board.some(g => g.color === STONE) ? 'Eternal Stones stay fixed. Match around them.' : Object.values(obstacles).some(o => o.kind === 'ice') ? 'Frozen gems are locked. Match beside ice twice to break it, or use a booster. Numbers show hits left.' : 'Swap adjacent jewels to match three or more.');
     render();
     scheduleHint();
 }
@@ -1867,11 +1867,33 @@ async function choose(i) {
     if (e !== epoch)
         return;
     for (let k = 0; k < p.frames.length; k++) {
+        const iceBefore = obstacles;
         const damage = guardianDamage(mode === 'quest' ? level + 1 : 0, obstacles, p.effects[k].hits, k + 1, !!bonus && k === 0);
         obstacles = damage.obstacles;
         broken += damage.broken;
         collected += p.effects[k].hits.filter(i => board[i].color === levels[level].color).length;
         render('burst', p.effects[k].hits);
+        if (!reducedMotion())
+            for (const key of Object.keys(iceBefore)) {
+                const n = Number(key);
+                if (iceBefore[n].kind === 'ice' && (!obstacles[n] || obstacles[n].hp < iceBefore[n].hp)) {
+                    const cell = $('#board').children[n];
+                    cell?.animate([{ filter: 'brightness(2.5)', transform: 'scale(.94)' }, { filter: 'brightness(1)', transform: 'scale(1)' }], { duration: 300 });
+                    if (cell && !obstacles[n]) {
+                        const rect = cell.getBoundingClientRect();
+                        for (let shard = 0; shard < 8; shard++) {
+                            const p = document.createElement('span');
+                            const angle = shard * Math.PI / 4;
+                            const distance = rect.width * (.55 + (shard % 3) * .2);
+                            Object.assign(p.style, { position: 'fixed', left: (rect.left + rect.width / 2) + 'px', top: (rect.top + rect.height / 2) + 'px', width: '9px', height: '13px', background: 'linear-gradient(135deg,#fff,#9ceaff 55%,#3584bd)', clipPath: 'polygon(50% 0,100% 65%,20% 100%,0 35%)', pointerEvents: 'none', zIndex: '100' });
+                            document.body.append(p);
+                            const animation = p.animate([{ transform: 'translate(-50%,-50%) scale(1)', opacity: 1 }, { transform: 'translate(' + Math.cos(angle) * distance + 'px,' + Math.sin(angle) * distance + 'px) rotate(' + (shard * 47) + 'deg) scale(.25)', opacity: 0 }], { duration: 420, easing: 'cubic-bezier(.15,.7,.3,1)' });
+                            animation.onfinish = () => p.remove();
+                            animation.oncancel = () => p.remove();
+                        }
+                    }
+                }
+            }
         effects(p.effects[k].hits, p.effects[k].powers, k + 1);
         if (bonus && k === 0)
             cinematicBonus(bonus, i, p.effects[k].hits);
