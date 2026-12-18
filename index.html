@@ -219,12 +219,12 @@ main #realm{font-weight:bold;background:linear-gradient(90deg,transparent,#06091
 #guardian[data-done=true]{background:linear-gradient(110deg,#056453,#022f29);border-color:#90ffd7}
 #guardian[data-done=true] .chain-count{font-size:15px}
 #boss-intro{position:fixed;inset:0;display:grid;align-items:center;z-index:25;pointer-events:none;overflow:hidden;
-  background:linear-gradient(transparent,#020414b8 35% 65%,transparent);animation:boss-pass 2.35s both}
+  background:linear-gradient(transparent,#020414b8 35% 65%,transparent);animation:boss-pass .45s both}
 .boss-band{
   position:relative;display:flex;align-items:stretch;width:min(100%,650px);margin:auto;
   height:clamp(170px,min(58vw,64vh),305px);background:linear-gradient(110deg,var(--realm),#060918 94%);
   border-block:3px ridge #ffda82;box-shadow:0 8px 40px #000b,0 0 26px var(--realm);
-  animation:boss-sweep 2.35s both;overflow:hidden
+  animation:boss-sweep .68s ease-out both;overflow:hidden
 }
 .boss-band .boss-image{width:46%;background-size:505% auto;mask-image:linear-gradient(90deg,#000 72%,transparent)}
 .boss-copy{width:54%;padding-right:10px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:8px;text-align:center;line-height:1.1;text-shadow:0 2px 5px #000}
@@ -234,10 +234,19 @@ main #realm{font-weight:bold;background:linear-gradient(90deg,transparent,#06091
 .boss-copy span{border-top:1px solid #cf9f5f99;padding-top:6px;font:600 clamp(11px,3vw,16px) system-ui;color:#ffe2a2}
 .boss-band::after{content:'';position:absolute;inset:0;background:linear-gradient(110deg,transparent 40%,#fff1b850,transparent 60%);animation:boss-glint .7s .22s both}
 @keyframes boss-glint{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
-@keyframes boss-pass{0%,100%{opacity:0}10%,88%{opacity:1}}
-@keyframes boss-sweep{0%{transform:translateX(-105%)}14%,86%{transform:translateX(0)}100%{transform:translateX(105%)}}
-@media(prefers-reduced-motion:reduce){#boss-intro{display:none}}
-body[data-reduced-motion=true] #boss-intro{display:none}
+@keyframes boss-pass{from{opacity:0}}
+@keyframes boss-sweep{from{transform:translateX(-105%)}}
+#boss-intro{margin:auto;width:min(100%,650px);height:fit-content;max-width:100%;max-height:94dvh;overflow:auto;pointer-events:auto;border:0;padding:0;display:block;background:#080d20;color:#ffdf92;text-align:center;border-radius:16px}
+#boss-intro::backdrop{background:#030416ba}
+.duel{padding:16px 20px 20px}
+.duel strong{font:bold 21px Georgia}
+.duel p{font:15px/1.45 system-ui;color:#fff3d9;margin:8px auto 14px;max-width:390px}
+#boss-intro button{font:bold 18px Georgia;padding:12px 22px;border:2px ridge #ffda82;border-radius:24px;background:linear-gradient(#098064,#013d32);color:#fff7db}
+#guardian button.boss-image{position:relative;background:var(--portraits) var(--panel) 35%/505% auto no-repeat;border-radius:0;padding:0;min-height:48px}
+#guardian button::after{content:'↻';position:absolute;right:0;bottom:0;color:white;font:16px system-ui;background:#050520cf;border-radius:50%;width:20px}
+.cell .obstacle.owl-seal{border:2px solid #edc2ff;background:linear-gradient(135deg,#ffffff99,#ac37ffa6 46%,#48008da8 50%,#efc6ffad);box-shadow:inset 0 0 8px #cd72ff,0 0 6px #bc45fc;color:white;font-size:25px}
+@media(prefers-reduced-motion:reduce){#boss-intro,#boss-intro *{animation:none!important}}
+body[data-reduced-motion=true] #boss-intro,body[data-reduced-motion=true] #boss-intro *{animation:none!important}
 #victory-dialog .boss-image{width:72px;height:72px;margin:8px auto 0;border:2px solid #ffdb81;border-radius:50%}
 </style>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -248,8 +257,8 @@ body[data-reduced-motion=true] #boss-intro{display:none}
 <button id="adventure" aria-label="Play Adventure"></button>
 <button id="enter" aria-label="Continue Campaign"></button>
 <button id="daily-start" aria-label="Daily Challenge"></button>
-<small>ClydeMint Software · v0.15.1</small>
-</div></section><main><small style="display:block;font-size:10px;letter-spacing:0">0.15.1 · 54396e6 · 2026-12-18T09:18:39.008Z</small><small>CLYDEMINT SOFTWARE</small><h1>GEM CASCADE</h1><small>THE CELESTIAL MATCH THREE EXPERIENCE</small><nav><button data-mode="quest">Quest</button><button data-mode="classic">Classic</button><button data-mode="daily">Daily</button></nav><button id="levels">Campaign map</button><div id="levelmenu" hidden></div><p id="realm"></p><div id="economy"><button id="reward">Daily reward</button><button id="mission">Daily mission</button><button id="buy">Buy +5 moves · 20 crystals</button><button id="buyshuffle">Buy shuffle · 10 crystals</button><button id="shuffle">Shuffle</button><button id="tutorial">Learn a move</button><button id="boost">+5 moves</button></div><p id="achievements"></p><p id="level"></p><p id="guardian" aria-live="polite" hidden></p><progress aria-label="Level progress" id="goal" max="1" value="0"></progress><p id="daily-progress" hidden aria-live="polite"></p><div class="stats"><div>Score<b id="score">0</b></div><div id="move-stat">Moves left<br><b id="moves">30</b><span id="limit"></span></div><div>Best<b id="best">0</b></div></div><div id="board" aria-label="Puzzle board"></div><p id="status" aria-live="polite"></p><div class="controls" id="classic" hidden><button data-act="left">←</button><button data-act="rotate">Rotate</button><button data-act="right">→</button><button data-act="drop">Drop</button></div><button id="next" hidden>Next level</button>  <button id="shake">Shake on</button> <button id="restart">New game</button> <button id="sound">Sound off</button><button id="music">Music off</button> <button id="motion" aria-pressed="false">Reduced motion auto</button> <button id="haptics" aria-pressed="true">Haptics on</button></main><script type="module">const N = 9, COLORS = 5;
+<small>ClydeMint Software · v0.15.2</small>
+</div></section><main><small style="display:block;font-size:10px;letter-spacing:0">0.15.2 · b362dc8 · 2026-12-18T09:42:19.622Z</small><small>CLYDEMINT SOFTWARE</small><h1>GEM CASCADE</h1><small>THE CELESTIAL MATCH THREE EXPERIENCE</small><nav><button data-mode="quest">Quest</button><button data-mode="classic">Classic</button><button data-mode="daily">Daily</button></nav><button id="levels">Campaign map</button><div id="levelmenu" hidden></div><p id="realm"></p><div id="economy"><button id="reward">Daily reward</button><button id="mission">Daily mission</button><button id="buy">Buy +5 moves · 20 crystals</button><button id="buyshuffle">Buy shuffle · 10 crystals</button><button id="shuffle">Shuffle</button><button id="tutorial">Learn a move</button><button id="boost">+5 moves</button></div><p id="achievements"></p><p id="level"></p><p id="guardian" aria-live="polite" hidden></p><progress aria-label="Level progress" id="goal" max="1" value="0"></progress><p id="daily-progress" hidden aria-live="polite"></p><div class="stats"><div>Score<b id="score">0</b></div><div id="move-stat">Moves left<br><b id="moves">30</b><span id="limit"></span></div><div>Best<b id="best">0</b></div></div><div id="board" aria-label="Puzzle board"></div><p id="status" aria-live="polite"></p><div class="controls" id="classic" hidden><button data-act="left">←</button><button data-act="rotate">Rotate</button><button data-act="right">→</button><button data-act="drop">Drop</button></div><button id="next" hidden>Next level</button>  <button id="shake">Shake on</button> <button id="restart">New game</button> <button id="sound">Sound off</button><button id="music">Music off</button> <button id="motion" aria-pressed="false">Reduced motion auto</button> <button id="haptics" aria-pressed="true">Haptics on</button></main><script type="module">const N = 9, COLORS = 5;
 const STONE = -2;
 function runs(b, diagonal = false) {
     const out = [];
@@ -412,6 +421,8 @@ function campaignWon(index, score, collected, broken, combo) {
     const l = levels[index];
     if (combo < l.guardianChain)
         return false;
+    if (l.number === 6)
+        return score >= l.target && broken >= l.quota;
     if (l.quota)
         return collected >= l.amount && broken >= l.quota;
     return l.kind === 'collect' ? collected >= l.amount : l.kind === 'combo' ? combo >= l.amount : score >= l.target;
@@ -425,7 +436,7 @@ const levels = Array.from({ length: 30 }, (_, i) => ({
     color: i % 5,
     amount: i === 4 ? 5 : i === 3 ? 26 : 14 + Math.floor(i / 3),
     // Give each realm an introductory board before increasing its quota.
-    quota: i < 6 ? 0 : [2, 3, 3, 4, 4, 5, 7, 8, 9, 10, 11, 12, 8, 9, 10, 11, 12, 13, 9, 10, 11, 12, 13, 14][i - 6]
+    quota: i === 5 ? 2 : i < 6 ? 0 : [2, 3, 3, 4, 4, 5, 7, 8, 9, 10, 11, 12, 8, 9, 10, 11, 12, 13, 9, 10, 11, 12, 13, 14][i - 6]
 }));
 const classicDelay = (score) => Math.max(180, 650 - Math.floor(score / 200) * 35);
 function stars(score, target) { return score >= target * 1.5 ? 3 : score >= target ? 2 : 1; }
@@ -616,6 +627,9 @@ function eternalStones(level) {
     return level >= 19 ? [...walls, 39, 41] : [...walls];
 }
 function campaignObstacles(level) {
+    // The Owl's two seals use chain rules, including adjacent damage and hint filtering.
+    if (level === 6)
+        return { 30: { kind: 'chain', hp: 1 }, 50: { kind: 'chain', hp: 1 } };
     const out = {};
     if (level < 7)
         return out;
@@ -744,27 +758,49 @@ function levelMenu() {
         $('#realm').scrollIntoView({ block: 'start' });
     });
 }
-function introduceGuardian(r) {
+function dismissGuardian() {
+    const dialog = document.querySelector('#boss-intro');
+    dialog?.close();
+    dialog?.remove();
+}
+function introduceGuardian(r, replay = false) {
+    if ((replay && (busy || finished)) || mode !== 'quest' || !levels[level].guardianChain)
+        return;
     const boss = guardians[r];
-    const banner = document.createElement('div');
-    banner.id = 'boss-intro';
-    banner.setAttribute('aria-hidden', 'true');
-    banner.innerHTML = `<div class="boss-band">
+    const dialog = document.createElement('dialog');
+    dialog.id = 'boss-intro';
+    dialog.setAttribute('aria-labelledby', 'boss-title');
+    dialog.innerHTML = `<div class="boss-band">
     <div class="boss-image"></div>
     <div class="boss-copy">
       <small>${realms[r][0]}</small>
-      <strong>${boss.name}</strong>
+      <strong id="boss-title">${boss.name}</strong>
       <em>“${boss.challenge}”</em>
       <span>Cascade ×${boss.chain} in one move</span>
     </div>
+  </div>
+  <div class="duel">
+    ${r === 0 ? '<strong>Crystal Ward</strong><p>The Owl seals two gems. Match beside each seal or strike it with a booster to break it.</p>' : ''}
+    <button autofocus>${replay ? 'Resume' : 'Begin challenge'}</button>
   </div>`;
-    document.body.append(banner);
-    setTimeout(() => banner.remove(), 2400);
+    function begin() {
+        dismissGuardian();
+        if (!replay && r === 0 && !reducedMotion()) {
+            for (const [i, seal] of Array.from(document.querySelectorAll('.owl-seal')).entries()) {
+                seal.animate([{ opacity: 0, transform: 'scale(2)' }, { opacity: 1, transform: 'scale(1)' }], { duration: 750, delay: i * 500, fill: 'backwards', easing: 'ease-out' });
+            }
+        }
+        if (!replay)
+            document.querySelector('#guardian')?.scrollIntoView({ block: 'nearest' });
+        scheduleHint();
+    }
+    dialog.addEventListener('cancel', e => { e.preventDefault(); begin(); });
+    dialog.querySelector('button').onclick = begin;
+    document.body.append(dialog);
+    dialog.showModal();
 }
-// An entrance never consumes a tap, interrupts a swipe or delays keyboard play.
-function dismissGuardian() { $('#boss-intro')?.remove(); }
-document.addEventListener('pointerdown', dismissGuardian, true);
-document.addEventListener('keydown', dismissGuardian, true);
+$('#guardian').addEventListener('click', e => { if (e.target.closest('button'))
+    introduceGuardian(Math.floor(level / 6), true); });
 function realmArrival(previous, r) {
     $('#arrival')?.remove();
     dismissGuardian();
@@ -783,7 +819,8 @@ function realmArrival(previous, r) {
     document.body.append(banner);
     setTimeout(() => banner.remove(), 1600);
 }
-function objective() { const l = levels[level]; if (breakTarget)
+function objective() { const l = levels[level]; if (l.number === 6)
+    return `Target ${l.target} · Seals broken ${broken}/2`; if (breakTarget)
     return `Collect ${['rubies', 'sapphires', 'emeralds', 'topaz', 'amethysts'][l.color]} ${collected}/${l.amount} · Break ${Math.min(broken, breakTarget)}/${breakTarget}`; return l.kind === 'collect' ? `Collect ${l.amount} ${['rubies', 'sapphires', 'emeralds', 'topaz', 'amethysts'][l.color]} (${collected}/${l.amount})` : l.kind === 'combo' ? `Cascade ×${l.amount} (${combo}/${l.amount})` : `Target ${l.target}`; }
 function won() { return campaignWon(level, score, collected, broken, combo); }
 function motion(before, after) {
@@ -910,7 +947,7 @@ function render(anim = '', hits = [], override) {
     const b = override ?? (mode === 'classic' ? classic.view() : board);
     $('#board').innerHTML = b.map((g, i) => g.color === STONE ?
         `<button disabled data-i="${i}" class="cell stone" aria-label="Eternal Stone, permanent block"></button>` :
-        `<button class="cell ${i === selected ? 'selected' : ''} ${hinted?.includes(i) ? 'hinted' : ''} ${anim === 'burst' && !hits.includes(i) ? '' : anim}" data-i="${i}" aria-label="${jewelLabels[g.color] || 'Empty'} ${Math.floor(i / 9) + 1},${i % 9 + 1}${g.power ? ' ' + g.power : ''}">${drawGem(g)}${obstacles[i] ? `<span class="obstacle ${obstacles[i].kind}" aria-label="${obstacles[i].kind} ${obstacles[i].hp}">${obstacles[i].kind === 'chain' ? '⛓' : obstacles[i].kind === 'ice' ? '❄' : '◆'}</span>` : ''}</button>`).join('');
+        `<button class="cell ${i === selected ? 'selected' : ''} ${hinted?.includes(i) ? 'hinted' : ''} ${anim === 'burst' && !hits.includes(i) ? '' : anim}" data-i="${i}" aria-label="${jewelLabels[g.color] || 'Empty'} ${Math.floor(i / 9) + 1},${i % 9 + 1}${g.power ? ' ' + g.power : ''}">${drawGem(g)}${obstacles[i] ? `<span class="obstacle ${obstacles[i].kind}${level === 5 ? " owl-seal" : ""}" aria-label="${obstacles[i].kind} ${obstacles[i].hp}">${level === 5 ? '✧' : obstacles[i].kind === 'chain' ? '⛓' : obstacles[i].kind === 'ice' ? '❄' : '◆'}</span>` : ''}</button>`).join('');
     updateCounter('#score', score);
     $('#moves').textContent = mode === 'classic' ? '∞' : String(moves);
     $('#limit').textContent = mode === 'classic' ? '' : ' / ' + moveLimit;
@@ -956,7 +993,7 @@ let hinted;
 let hintTimer;
 function clearHint() { clearTimeout(hintTimer); hinted = undefined; document.querySelectorAll('.hinted').forEach(el => el.classList.remove('hinted')); }
 function scheduleHint() { clearHint(); hintTimer = setTimeout(() => { if (finished)
-    return; if (drag || mode === 'classic' || busy || moves <= 0 || !$('#intro').hidden || document.hidden) {
+    return; if ($('#boss-intro') || drag || mode === 'classic' || busy || moves <= 0 || !$('#intro').hidden || document.hidden) {
     scheduleHint();
     return;
 } hinted = allowedSwaps(legalMoves(board), obstacles)[0]; if (hinted) {
@@ -989,17 +1026,17 @@ function showProgress() {
         const count = done ? '✓ ×' + combo : '×' + combo + ' / ' + boss.chain;
         if (guardian.dataset.state !== level + '-' + combo) {
             guardian.dataset.state = level + '-' + combo;
-            guardian.innerHTML = `<span class="boss-image" aria-hidden="true"></span>
+            guardian.innerHTML = `<button class="boss-image" aria-label="Replay guardian introduction"></button>
         <span><strong>${boss.name}</strong><small>${label}</small></span>
         <span class="chain-count" aria-label="Best cascade ${combo}">${count}</span>`;
         }
     }
-    const value = breakTarget ? (Math.min(1, collected / l.amount) + Math.min(1, broken / breakTarget)) / 2 :
+    const value = l.number === 6 ? (Math.min(1, score / l.target) + broken / 2) / 2 : breakTarget ? (Math.min(1, collected / l.amount) + Math.min(1, broken / breakTarget)) / 2 :
         l.kind === 'score' ? score / l.target : l.kind === 'collect' ? collected / l.amount : combo / l.amount;
     const base = Math.min(1, value);
     meter.value = l.guardianChain ? (base + Math.min(1, combo / l.guardianChain)) / 2 : base;
 }
-function reset() { cancelDrag(); refreshDebugBar(); finished = false; clearHint(); activeBonus = undefined; showBonuses(); const realm = realms[Math.floor(level / 6)]; realmArrival(document.body.dataset.realm, Math.floor(level / 6)); document.body.dataset.realm = String(Math.floor(level / 6)); document.body.style.setProperty("--realm", realm[1]); document.body.style.setProperty("--deep", realm[2]); $("#realm").textContent = realm[0]; $('#next').hidden = true; document.querySelector('#victory-dialog')?.remove(); document.querySelector('#victory-fall')?.remove(); epoch++; busy = false; selected = -1; score = 0; collected = 0; combo = 0; obstacles = mode === 'quest' ? campaignObstacles(level + 1) : {}; breakTarget = mode === 'quest' ? levels[level].quota : 0; broken = 0; moves = mode === 'quest' ? levels[level].moves : 30; $('#level').textContent = mode === 'quest' ? `Level ${level + 1} / 30 • ${objective()}` : mode === 'classic' ? 'Endless classic' : 'Daily challenge'; dailyDay = new Date().toISOString().slice(0, 10); showDaily(); rng = mode === 'daily' ? seeded(Number(dailyDay.replaceAll('-', ''))) : Math.random; moveLimit = moves; board = freshBoard(); classic = new Classic(rng); $('#classic').style.display = mode === 'classic' ? 'flex' : 'none'; document.querySelectorAll('[data-mode]').forEach(b => b.classList.toggle('active', b.dataset.mode === mode)); msg(mode === 'classic' ? 'Rotate falling triples. Match three in any direction.' : mode === 'quest' && levels[level].guardianChain ? 'Trigger consecutive matches in one move to defeat the guardian.' : board.some(g => g.color === STONE) ? 'Eternal Stones stay fixed. Match around them.' : 'Swap adjacent jewels to match three or more.'); render(); scheduleHint(); }
+function reset() { cancelDrag(); refreshDebugBar(); finished = false; clearHint(); activeBonus = undefined; showBonuses(); const realm = realms[Math.floor(level / 6)]; realmArrival(document.body.dataset.realm, Math.floor(level / 6)); document.body.dataset.realm = String(Math.floor(level / 6)); document.body.style.setProperty("--realm", realm[1]); document.body.style.setProperty("--deep", realm[2]); $("#realm").textContent = realm[0]; $('#next').hidden = true; document.querySelector('#victory-dialog')?.remove(); document.querySelector('#victory-fall')?.remove(); epoch++; busy = false; selected = -1; score = 0; collected = 0; combo = 0; obstacles = mode === 'quest' ? campaignObstacles(level + 1) : {}; breakTarget = mode === 'quest' ? levels[level].quota : 0; broken = 0; moves = mode === 'quest' ? levels[level].moves : 30; $('#level').textContent = mode === 'quest' ? `Level ${level + 1} / 30 • ${objective()}` : mode === 'classic' ? 'Endless classic' : 'Daily challenge'; dailyDay = new Date().toISOString().slice(0, 10); showDaily(); rng = mode === 'daily' ? seeded(Number(dailyDay.replaceAll('-', ''))) : Math.random; moveLimit = moves; board = freshBoard(); classic = new Classic(rng); $('#classic').style.display = mode === 'classic' ? 'flex' : 'none'; document.querySelectorAll('[data-mode]').forEach(b => b.classList.toggle('active', b.dataset.mode === mode)); msg(mode === 'classic' ? 'Rotate falling triples. Match three in any direction.' : mode === 'quest' && level === 5 ? 'Match beside the purple seals to break the Owl’s ward.' : mode === 'quest' && levels[level].guardianChain ? 'Trigger consecutive matches in one move to defeat the guardian.' : board.some(g => g.color === STONE) ? 'Eternal Stones stay fixed. Match around them.' : 'Swap adjacent jewels to match three or more.'); render(); scheduleHint(); }
 function cinematicBonus(kind, index, hits) { if (reducedMotion())
     return; const host = $('#board'), bounds = host.getBoundingClientRect(), cell = host.children[index]; if (!cell)
     return; const r = cell.getBoundingClientRect(), x = r.left - bounds.left + r.width / 2, y = r.top - bounds.top + r.height / 2; const layer = document.createElement('div'); layer.className = 'cinematic-bonus ' + kind; layer.style.cssText = `--cx:${x}px;--cy:${y}px`; layer.setAttribute('aria-hidden', 'true'); const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); svg.setAttribute('viewBox', `0 0 ${bounds.width} ${bounds.height}`); const add = (tag, attrs) => { const el = document.createElementNS(svg.namespaceURI, tag); for (const [k, v] of Object.entries(attrs))
@@ -1040,7 +1077,7 @@ async function choose(i) {
     else if (!bonusInventory[bonus])
         return;
     if (!bonus && (obstacles[i]?.kind === 'chain' || obstacles[j]?.kind === 'chain')) {
-        msg('Break chains with adjacent matches or bonuses');
+        msg(level === 5 ? 'Match beside the crystal seal or use a booster.' : 'Break chains with adjacent matches or bonuses');
         render();
         return;
     }
