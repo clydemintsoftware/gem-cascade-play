@@ -84,6 +84,8 @@ body[data-realm]::before{content:'';position:fixed;inset:0;pointer-events:none;b
 #victory-dialog small{letter-spacing:2px;text-transform:uppercase;color:#f2d092}
 #victory-dialog h2{margin:6px 0;font:700 clamp(24px,7vw,34px) Georgia;color:#ffdc86;text-shadow:0 2px 3px #000}
 #victory-dialog p{font:16px/1.4 Georgia;margin:10px auto}
+#victory-dialog .star-goals{font:14px/1.5 system-ui;color:#ffe6a5}
+#victory-dialog #victory-replay{min-height:48px;width:86%;background:#092a31;border:1px solid #d6b66e;border-radius:14px;color:#ffe6a5}
 #victory-dialog .victory-stars{font-size:42px;color:#ffd66b;margin-top:10px}
 #victory-dialog #victory-continue{width:86%;padding:13px 6px;border:3px ridge #ffdc87;background:linear-gradient(155deg,#14b085,transparent 30%),linear-gradient(#03755a,#03352c 48%,#011a16 50%,#057858);border-radius:40px;box-shadow:0 3px 14px #000,inset 0 0 7px #8dffe6;font:bold 19px Georgia;text-transform:uppercase;color:#fff0bd;text-shadow:0 2px 3px black}
 @media(prefers-reduced-motion:no-preference){
@@ -258,7 +260,7 @@ body[data-reduced-motion=true] #boss-intro,body[data-reduced-motion=true] #boss-
 <button id="enter" aria-label="Continue Campaign"></button>
 <button id="daily-start" aria-label="Daily Challenge"></button>
 <small>ClydeMint Software · v0.17.0</small>
-</div></section><main><small style="display:block;font-size:10px;letter-spacing:0">0.17.0 · 85766fd · 2026-12-18T12:07:28.282Z</small><small>CLYDEMINT SOFTWARE</small><h1>GEM CASCADE</h1><small>THE CELESTIAL MATCH THREE EXPERIENCE</small><nav><button data-mode="quest">Quest</button><button data-mode="classic">Classic</button><button data-mode="daily">Daily</button></nav><button id="levels">Campaign map</button><div id="levelmenu" hidden></div><p id="realm"></p><div id="economy"><button id="reward">Daily reward</button><button id="mission">Daily mission</button><button id="buy">Buy +5 moves · 20 crystals</button><button id="buyshuffle">Buy shuffle · 10 crystals</button><button id="shuffle">Shuffle</button><button id="tutorial">Learn a move</button><button id="boost">+5 moves</button></div><p id="achievements"></p><p id="level"></p><p id="guardian" aria-live="polite" hidden></p><progress aria-label="Level progress" id="goal" max="1" value="0"></progress><p id="daily-progress" hidden aria-live="polite"></p><div class="stats"><div>Score<b id="score">0</b></div><div id="move-stat">Moves left<br><b id="moves">30</b><span id="limit"></span></div><div>Best<b id="best">0</b></div></div><div id="board" aria-label="Puzzle board"></div><p id="status" aria-live="polite"></p><div class="controls" id="classic" hidden><button data-act="left">←</button><button data-act="rotate">Rotate</button><button data-act="right">→</button><button data-act="drop">Drop</button></div><button id="next" hidden>Next level</button>  <button id="shake">Shake on</button> <button id="restart">New game</button> <button id="sound">Sound off</button><button id="music">Music off</button> <button id="motion" aria-pressed="false">Reduced motion auto</button> <button id="haptics" aria-pressed="true">Haptics on</button></main><script type="module">const N = 9, COLORS = 5;
+</div></section><main><small style="display:block;font-size:10px;letter-spacing:0">0.17.0 · ab2261c · 2026-12-18T12:38:09.124Z</small><small>CLYDEMINT SOFTWARE</small><h1>GEM CASCADE</h1><small>THE CELESTIAL MATCH FOUR EXPERIENCE</small><nav><button data-mode="quest">Quest</button><button data-mode="classic">Classic</button><button data-mode="daily">Daily</button></nav><button id="levels">Campaign map</button><div id="levelmenu" hidden></div><p id="realm"></p><div id="economy"><button id="reward">Daily reward</button><button id="mission">Daily mission</button><button id="buy">Buy +5 moves · 20 crystals</button><button id="buyshuffle">Buy shuffle · 10 crystals</button><button id="shuffle">Shuffle</button><button id="tutorial">Learn a move</button><button id="boost">+5 moves</button></div><p id="achievements"></p><p id="level"></p><p id="guardian" aria-live="polite" hidden></p><progress aria-label="Level progress" id="goal" max="1" value="0"></progress><p id="daily-progress" hidden aria-live="polite"></p><div class="stats"><div>Score<b id="score">0</b></div><div id="move-stat">Moves left<br><b id="moves">30</b><span id="limit"></span></div><div>Best<b id="best">0</b></div></div><div id="board" aria-label="Puzzle board"></div><p id="status" aria-live="polite"></p><div class="controls" id="classic" hidden><button data-act="left">←</button><button data-act="rotate">Rotate</button><button data-act="right">→</button><button data-act="drop">Drop</button></div><button id="next" hidden>Next level</button>  <button id="shake">Shake on</button> <button id="restart">New game</button> <button id="sound">Sound off</button><button id="music">Music off</button> <button id="motion" aria-pressed="false">Reduced motion auto</button> <button id="haptics" aria-pressed="true">Haptics on</button></main><script type="module">const N = 9, COLORS = 5;
 const STONE = -2;
 function runs(b, diagonal = false) {
     const out = [];
@@ -441,8 +443,11 @@ const levels = Array.from({ length: 30 }, (_, i) => ({
 const classicDelay = (score) => Math.max(180, 650 - Math.floor(score / 200) * 35);
 function stars(score, target) { return score >= target * 1.5 ? 3 : score >= target ? 2 : 1; }
 const realms = [['Amethyst Caverns', '#493568', '#100b20'], ['Emerald Forest', '#195b43', '#071c18'], ['Sapphire Abyss', '#164d85', '#07152e'], ['Ruby Volcano', '#812c39', '#260a13'], ['Golden Citadel', '#80602a', '#211709']];
+function starGoals(total) {
+    return { two: Math.ceil(total * .15), three: Math.ceil(total * .4) };
+}
 function objectiveStars(progress, target, remaining, total) { if (progress < target)
-    return 0; return remaining >= total * .4 ? 3 : remaining >= total * .15 ? 2 : 1; }
+    return 0; const goals = starGoals(total); return remaining >= goals.three ? 3 : remaining >= goals.two ? 2 : 1; }
 function dailyReward(last, today) { return last !== today; }
 function recordDaily(previous, day, score) {
     if (!validDay(day) || !Number.isSafeInteger(score) || score < 0)
@@ -1528,6 +1533,8 @@ function resultDialog(win, stars, extra, crystals) {
     const preview = realms[Math.floor(next / 6)][0];
     const guardian = levels[level].guardianChain ? guardians[Math.floor(level / 6)].name : '';
     const l = levels[level];
+    const thresholds = starGoals(l.moves);
+    const best = Math.min(3, Math.max(stars, Number(ratings[level]) || 0));
     const goals = l.number === 6 ? [['Points', score, l.target], ['Seals', broken, l.quota]] : l.quota ? [['Gemstones', collected, l.amount], ['Wards', broken, l.quota]] : l.kind === 'collect' ? [['Gemstones', collected, l.amount]] : l.kind === 'combo' ? [['Cascade', combo, l.amount]] : [['Points', score, l.target]];
     if (l.guardianChain)
         goals.push(['Guardian cascade', combo, l.guardianChain]);
@@ -1542,15 +1549,19 @@ function resultDialog(win, stars, extra, crystals) {
     ${!win ? `<div style="text-align:left;margin:12px auto;max-width:260px">${goals.map(([name, value, target]) => `<div style="margin:8px 0"><small>${name} · ${Math.min(value, target)}/${target}</small><div role="progressbar" aria-label="${name}" aria-valuemin="0" aria-valuemax="${target}" aria-valuenow="${Math.min(value, target)}" style="height:7px;background:#100b20;border:1px solid #88683d;border-radius:8px;overflow:hidden"><div style="height:100%;width:${Math.min(100, 100 * value / target)}%;background:linear-gradient(90deg,#9d7137,#ffe4a0)"></div></div></div>`).join('')}</div>` : ''}
     <strong>${score.toLocaleString()} points</strong>
     <p>${win ? moves + ' moves left · +' + extra + ' points' + (crystals ? ' · +' + crystals + ' crystals' : '') : 'A fresh board awaits. Your progress is safe.'}</p>
+    ${win ? `<p class="star-goals">Best · ${'★'.repeat(best)}${'☆'.repeat(3 - best)}<br>Finish with ${thresholds.two} moves left for ★★<br>or ${thresholds.three} for ★★★</p>` : ''}
     <button id="victory-continue">${!win ? 'Try again' : last ? 'Replay level' : 'Next level · ' + (next + 1)}</button>
-    <p>${preview} · ${levels[next].moves} moves</p>`;
+    <p>${preview} · ${levels[next].moves} moves</p>
+    ${win && !last ? `<button id="victory-replay">Replay level ${l.number}</button>` : ''}`;
     if (!win) {
         const retry = dialog.querySelector('button');
         retry.style.cssText = 'background:linear-gradient(180deg,#ffe6a5,#bd8b42);color:#24132d;border:1px solid #ffe8b4;border-radius:14px;font-weight:700;min-height:48px;box-shadow:0 4px 18px #c99b5544';
     }
     document.body.append(dialog);
     dialog.addEventListener('cancel', ev => ev.preventDefault());
-    dialog.querySelector('button').onclick = () => { dialog.close(); level = next; reset(); };
+    const startLevel = (index) => { dialog.close(); level = index; reset(); };
+    dialog.querySelector('#victory-continue').onclick = () => startLevel(next);
+    dialog.querySelector('#victory-replay')?.addEventListener('click', () => startLevel(level));
     dialog.showModal();
 }
 function celebrate(stars, extra, crystals) {
