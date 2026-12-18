@@ -257,8 +257,8 @@ body[data-reduced-motion=true] #boss-intro,body[data-reduced-motion=true] #boss-
 <button id="adventure" aria-label="Play Adventure"></button>
 <button id="enter" aria-label="Continue Campaign"></button>
 <button id="daily-start" aria-label="Daily Challenge"></button>
-<small>ClydeMint Software · v0.15.3</small>
-</div></section><main><small style="display:block;font-size:10px;letter-spacing:0">0.15.3 · 0e5d76f · 2026-12-18T09:57:41.849Z</small><small>CLYDEMINT SOFTWARE</small><h1>GEM CASCADE</h1><small>THE CELESTIAL MATCH THREE EXPERIENCE</small><nav><button data-mode="quest">Quest</button><button data-mode="classic">Classic</button><button data-mode="daily">Daily</button></nav><button id="levels">Campaign map</button><div id="levelmenu" hidden></div><p id="realm"></p><div id="economy"><button id="reward">Daily reward</button><button id="mission">Daily mission</button><button id="buy">Buy +5 moves · 20 crystals</button><button id="buyshuffle">Buy shuffle · 10 crystals</button><button id="shuffle">Shuffle</button><button id="tutorial">Learn a move</button><button id="boost">+5 moves</button></div><p id="achievements"></p><p id="level"></p><p id="guardian" aria-live="polite" hidden></p><progress aria-label="Level progress" id="goal" max="1" value="0"></progress><p id="daily-progress" hidden aria-live="polite"></p><div class="stats"><div>Score<b id="score">0</b></div><div id="move-stat">Moves left<br><b id="moves">30</b><span id="limit"></span></div><div>Best<b id="best">0</b></div></div><div id="board" aria-label="Puzzle board"></div><p id="status" aria-live="polite"></p><div class="controls" id="classic" hidden><button data-act="left">←</button><button data-act="rotate">Rotate</button><button data-act="right">→</button><button data-act="drop">Drop</button></div><button id="next" hidden>Next level</button>  <button id="shake">Shake on</button> <button id="restart">New game</button> <button id="sound">Sound off</button><button id="music">Music off</button> <button id="motion" aria-pressed="false">Reduced motion auto</button> <button id="haptics" aria-pressed="true">Haptics on</button></main><script type="module">const N = 9, COLORS = 5;
+<small>ClydeMint Software · v0.16.0</small>
+</div></section><main><small style="display:block;font-size:10px;letter-spacing:0">0.16.0 · e6cc5f4 · 2026-12-18T10:06:07.075Z</small><small>CLYDEMINT SOFTWARE</small><h1>GEM CASCADE</h1><small>THE CELESTIAL MATCH THREE EXPERIENCE</small><nav><button data-mode="quest">Quest</button><button data-mode="classic">Classic</button><button data-mode="daily">Daily</button></nav><button id="levels">Campaign map</button><div id="levelmenu" hidden></div><p id="realm"></p><div id="economy"><button id="reward">Daily reward</button><button id="mission">Daily mission</button><button id="buy">Buy +5 moves · 20 crystals</button><button id="buyshuffle">Buy shuffle · 10 crystals</button><button id="shuffle">Shuffle</button><button id="tutorial">Learn a move</button><button id="boost">+5 moves</button></div><p id="achievements"></p><p id="level"></p><p id="guardian" aria-live="polite" hidden></p><progress aria-label="Level progress" id="goal" max="1" value="0"></progress><p id="daily-progress" hidden aria-live="polite"></p><div class="stats"><div>Score<b id="score">0</b></div><div id="move-stat">Moves left<br><b id="moves">30</b><span id="limit"></span></div><div>Best<b id="best">0</b></div></div><div id="board" aria-label="Puzzle board"></div><p id="status" aria-live="polite"></p><div class="controls" id="classic" hidden><button data-act="left">←</button><button data-act="rotate">Rotate</button><button data-act="right">→</button><button data-act="drop">Drop</button></div><button id="next" hidden>Next level</button>  <button id="shake">Shake on</button> <button id="restart">New game</button> <button id="sound">Sound off</button><button id="music">Music off</button> <button id="motion" aria-pressed="false">Reduced motion auto</button> <button id="haptics" aria-pressed="true">Haptics on</button></main><script type="module">const N = 9, COLORS = 5;
 const STONE = -2;
 function runs(b, diagonal = false) {
     const out = [];
@@ -912,16 +912,24 @@ function drawGem(g) {
     ${g.power ? `<circle cx="25" cy="25" r="17" fill="#080a24" opacity=".6" stroke="#ffdf8a"/><text x="25" y="32" text-anchor="middle" font-size="23" fill="#fff4ba">${g.power === 'bomb' ? '✹' : g.power === 'line' ? 'ϟ' : '✦'}</text>` : ''}</svg>`;
 }
 function effects(hits, powers, source) { if (reducedMotion())
-    return; const host = $('#board'), rect = host.getBoundingClientRect(); for (const i of hits) {
+    return; const host = $('#board'), rect = host.getBoundingClientRect(); const boardSource = source ?? (mode === 'classic' ? classic.view() : board); const centersByIndex = new Map(); for (const i of hits) {
+    const cell = host.children[i];
+    if (cell)
+        centersByIndex.set(i, cell.getBoundingClientRect());
+} const fragment = document.createDocumentFragment(); for (const i of hits) {
     const cell = host.children[i];
     if (!cell)
         continue;
-    const r = cell.getBoundingClientRect(), x = r.left - rect.left + r.width / 2, y = r.top - rect.top + r.height / 2;
-    for (let k = 0; k < Math.min(16, Math.max(4, Math.floor(320 / hits.length))); k++) {
+    const r = centersByIndex.get(i), x = r.left - rect.left + r.width / 2, y = r.top - rect.top + r.height / 2;
+    for (let k = 0; k < Math.min(10, Math.max(2, Math.floor(96 / hits.length))); k++) {
         const p = document.createElement('i');
         p.className = 'particle';
         p.style.cssText = `left:${x}px;top:${y}px;background:${colors[(source ?? (mode === 'classic' ? classic.view() : board))[i]?.color] || '#fff'};--dx:${Math.cos(k * .524) * (20 + Math.random() * 45)}px;--dy:${Math.sin(k * .524) * (20 + Math.random() * 45)}px`;
-        host.append(p);
+        p.style.clipPath = k % 2 ? 'polygon(50% 0,100% 70%,20% 100%,0 35%)' : 'polygon(0 0,100% 35%,55% 100%)';
+        p.style.width = (3 + k % 4) + 'px';
+        p.style.height = (5 + k % 5) + 'px';
+        p.style.boxShadow = '0 0 5px ' + (colors[boardSource[i]?.color] || '#fff');
+        fragment.append(p);
         setTimeout(() => p.remove(), 480);
     }
     if (powers.some(p => p.index === i)) {
@@ -944,7 +952,7 @@ function effects(hits, powers, source) { if (reducedMotion())
             host.append(beam);
             setTimeout(() => beam.remove(), 480);
         }
-} if (powers.length) {
+} host.append(fragment); if (powers.length) {
     const banner = document.createElement('div');
     banner.className = 'combo-banner';
     banner.textContent = powers.length > 1 ? 'CRYSTAL COMBO' : powers[0].power === 'color' ? 'PRISM BURST' : powers[0].power === 'line' ? 'LIGHTNING' : 'NOVA BLAST';
@@ -1014,6 +1022,12 @@ function feedback(chain = 1, special = 0) { if (!sound)
     o.connect(g).connect(ctx.destination);
     o.start();
     o.stop(ctx.currentTime + .2);
+    if (chain >= 2)
+        bell(pitch * 2, .24, .025);
+    if (chain >= 3)
+        bell(pitch * 3, .32, .018);
+    if (chain >= 5)
+        bell(pitch * 4, .42, .012);
 }
 catch { } }
 let bonusInventory = readBonuses(null);
@@ -1468,7 +1482,7 @@ function overtone() { if (!ctx)
     o.stop(t + .24);
 } }
 function floatScore(points) { if (reducedMotion())
-    return; const el = document.createElement('div'); el.className = 'floating-score'; el.textContent = '+' + points; $('#board').append(el); setTimeout(() => el.remove(), 440); }
+    return; const el = document.createElement('div'); el.className = 'floating-score'; el.textContent = '+' + points; $('#board').append(el); el.animate([{ opacity: 0, transform: 'scale(.8)' }, { opacity: 1, transform: 'scale(1.08)', offset: .25 }, { opacity: 1, transform: 'scale(1)', offset: .65 }, { opacity: 0, transform: 'scale(1.04)' }], { duration: 440, easing: 'ease-out' }); setTimeout(() => el.remove(), 440); }
 function award(chain, points) { updateProgress(points); saveWallet(record(currentWallet(), points)); try {
     const a = new Set(JSON.parse(gameStorage.getItem('gem-achievements') || '[]'));
     if (points > 0)
@@ -1655,7 +1669,10 @@ if (nativeRuntime && billingPlugin) {
         void reconcile(); });
 }
 function comboCelebration(chain) { if (reducedMotion())
-    return; const el = document.createElement('div'); el.className = 'cascade-celebration'; el.style.fontSize = Math.min(36, 20 + chain * 3) + 'px'; el.style.textShadow = '0 0 ' + (8 + chain * 4) + 'px #ffcf55'; el.textContent = chain === 1 ? 'CRYSTAL SURGE' : chain >= 5 ? 'LEGENDARY ×' + chain : chain >= 3 ? 'SPECTACULAR ×' + chain : 'CASCADE ×' + chain; $('#board').append(el); setTimeout(() => el.remove(), 440); }
+    return; const guardian = $('#guardian'); if (mode === 'quest' && !guardian.hidden && chain >= 2) {
+    const portrait = guardian.querySelector('.boss-image');
+    portrait?.animate([{ transform: 'scale(1)', filter: 'brightness(1)' }, { transform: 'scale(.94) translateX(-2px)', filter: 'brightness(1.6)' }, { transform: 'scale(1)', filter: 'brightness(1)' }], { duration: Math.min(520, 220 + chain * 60), easing: 'ease-out' });
+} const el = document.createElement('div'); el.className = 'cascade-celebration'; el.dataset.chain = String(chain); el.style.fontSize = Math.min(36, 20 + chain * 3) + 'px'; el.style.textShadow = '0 0 ' + (8 + chain * 4) + 'px #ffcf55'; el.textContent = chain === 1 ? 'CRYSTAL SURGE' : chain >= 5 ? 'LEGENDARY ×' + chain : chain >= 3 ? 'SPECTACULAR ×' + chain : 'CASCADE ×' + chain; $('#board').append(el); el.animate([{ opacity: 0, transform: 'scale(.8)' }, { opacity: 1, transform: 'scale(1.08)', offset: .25 }, { opacity: 1, transform: 'scale(1)', offset: .65 }, { opacity: 0, transform: 'scale(1.04)' }], { duration: 440, easing: 'ease-out' }); setTimeout(() => el.remove(), 440); }
 let playerProgress = readProgress(null);
 try {
     playerProgress = readProgress(JSON.parse(gameStorage.getItem('gem-player-progress') || 'null'));
