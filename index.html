@@ -258,7 +258,7 @@ body[data-reduced-motion=true] #boss-intro,body[data-reduced-motion=true] #boss-
 <button id="enter" aria-label="Continue Campaign"></button>
 <button id="daily-start" aria-label="Daily Challenge"></button>
 <small>ClydeMint Software · v0.15.3</small>
-</div></section><main><small style="display:block;font-size:10px;letter-spacing:0">0.15.3 · e753c16 · 2026-12-18T09:53:12.812Z</small><small>CLYDEMINT SOFTWARE</small><h1>GEM CASCADE</h1><small>THE CELESTIAL MATCH THREE EXPERIENCE</small><nav><button data-mode="quest">Quest</button><button data-mode="classic">Classic</button><button data-mode="daily">Daily</button></nav><button id="levels">Campaign map</button><div id="levelmenu" hidden></div><p id="realm"></p><div id="economy"><button id="reward">Daily reward</button><button id="mission">Daily mission</button><button id="buy">Buy +5 moves · 20 crystals</button><button id="buyshuffle">Buy shuffle · 10 crystals</button><button id="shuffle">Shuffle</button><button id="tutorial">Learn a move</button><button id="boost">+5 moves</button></div><p id="achievements"></p><p id="level"></p><p id="guardian" aria-live="polite" hidden></p><progress aria-label="Level progress" id="goal" max="1" value="0"></progress><p id="daily-progress" hidden aria-live="polite"></p><div class="stats"><div>Score<b id="score">0</b></div><div id="move-stat">Moves left<br><b id="moves">30</b><span id="limit"></span></div><div>Best<b id="best">0</b></div></div><div id="board" aria-label="Puzzle board"></div><p id="status" aria-live="polite"></p><div class="controls" id="classic" hidden><button data-act="left">←</button><button data-act="rotate">Rotate</button><button data-act="right">→</button><button data-act="drop">Drop</button></div><button id="next" hidden>Next level</button>  <button id="shake">Shake on</button> <button id="restart">New game</button> <button id="sound">Sound off</button><button id="music">Music off</button> <button id="motion" aria-pressed="false">Reduced motion auto</button> <button id="haptics" aria-pressed="true">Haptics on</button></main><script type="module">const N = 9, COLORS = 5;
+</div></section><main><small style="display:block;font-size:10px;letter-spacing:0">0.15.3 · 0e5d76f · 2026-12-18T09:57:41.849Z</small><small>CLYDEMINT SOFTWARE</small><h1>GEM CASCADE</h1><small>THE CELESTIAL MATCH THREE EXPERIENCE</small><nav><button data-mode="quest">Quest</button><button data-mode="classic">Classic</button><button data-mode="daily">Daily</button></nav><button id="levels">Campaign map</button><div id="levelmenu" hidden></div><p id="realm"></p><div id="economy"><button id="reward">Daily reward</button><button id="mission">Daily mission</button><button id="buy">Buy +5 moves · 20 crystals</button><button id="buyshuffle">Buy shuffle · 10 crystals</button><button id="shuffle">Shuffle</button><button id="tutorial">Learn a move</button><button id="boost">+5 moves</button></div><p id="achievements"></p><p id="level"></p><p id="guardian" aria-live="polite" hidden></p><progress aria-label="Level progress" id="goal" max="1" value="0"></progress><p id="daily-progress" hidden aria-live="polite"></p><div class="stats"><div>Score<b id="score">0</b></div><div id="move-stat">Moves left<br><b id="moves">30</b><span id="limit"></span></div><div>Best<b id="best">0</b></div></div><div id="board" aria-label="Puzzle board"></div><p id="status" aria-live="polite"></p><div class="controls" id="classic" hidden><button data-act="left">←</button><button data-act="rotate">Rotate</button><button data-act="right">→</button><button data-act="drop">Drop</button></div><button id="next" hidden>Next level</button>  <button id="shake">Shake on</button> <button id="restart">New game</button> <button id="sound">Sound off</button><button id="music">Music off</button> <button id="motion" aria-pressed="false">Reduced motion auto</button> <button id="haptics" aria-pressed="true">Haptics on</button></main><script type="module">const N = 9, COLORS = 5;
 const STONE = -2;
 function runs(b, diagonal = false) {
     const out = [];
@@ -798,18 +798,55 @@ function introduceGuardian(r, replay = false) {
     dialog.querySelector('button').onclick = begin;
     document.body.append(dialog);
     dialog.showModal();
+    const demo = document.createElement('div');
+    demo.setAttribute('aria-hidden', 'true');
+    demo.style.cssText = 'display:flex;justify-content:center;gap:10px;margin:12px 0;pointer-events:none';
+    const palette = [['#d7b7ff', '#41216d'], ['#a7f3b0', '#174b31'], ['#a5e4ff', '#164575'], ['#ffc09a', '#791d24'], ['#ffe5a0', '#805019']][r];
+    demo.dataset.guardianDemo = String(r);
+    const count = r === 0 ? 2 : boss.chain;
+    for (let i = 0; i < count; i++) {
+        const gem = document.createElement('span');
+        gem.textContent = r === 0 ? '◆' : String(i + 1);
+        gem.style.cssText = `display:grid;place-items:center;width:36px;height:36px;border:2px solid ${palette[0]};border-radius:9px;color:#fff;background:linear-gradient(135deg,${palette[0]},${palette[1]});box-shadow:0 0 14px ${palette[0]};font-weight:bold`;
+        demo.append(gem);
+    }
+    const duel = dialog.querySelector('.duel');
+    duel.prepend(demo);
+    if (!reducedMotion()) {
+        const portrait = dialog.querySelector('.boss-image');
+        const copy = dialog.querySelector('.boss-copy');
+        portrait.animate([{ opacity: 0, transform: 'translateY(20px) scale(.86)', filter: 'brightness(.45)' }, { opacity: 1, transform: 'translateY(0) scale(1.04)', filter: 'brightness(1.25)', offset: .7 }, { opacity: 1, transform: 'translateY(0) scale(1)', filter: 'brightness(1)' }], { duration: 2400, easing: 'ease-out', fill: 'backwards' });
+        copy.animate([{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'translateY(0)' }], { duration: 1000, delay: 1200, fill: 'backwards', easing: 'ease-out' });
+        const band = dialog.querySelector('.boss-band');
+        band.style.position = 'relative';
+        for (let i = 0; i < 12; i++) {
+            const spark = document.createElement('span');
+            spark.setAttribute('aria-hidden', 'true');
+            spark.style.cssText = `position:absolute;pointer-events:none;left:${15 + (i * 37) % 70}%;top:65%;width:4px;height:4px;border-radius:50%;background:${palette[0]};box-shadow:0 0 9px ${palette[0]};opacity:0`;
+            band.append(spark);
+            spark.animate([{ opacity: 0, transform: 'translate(0,0)' }, { opacity: .9, offset: .25 }, { opacity: 0, transform: `translate(${(i % 2 ? 1 : -1) * (12 + i * 3)}px,-${35 + i * 4}px)` }], { duration: 1500, delay: 800 + i * 90, easing: 'ease-out' });
+        }
+        Array.from(demo.children).forEach((gem, i) => gem.animate([{ opacity: 0, transform: 'scale(.3)' }, { opacity: 1, transform: 'scale(1.25)', offset: .65 }, { opacity: 1, transform: 'scale(1)' }], { duration: 650, delay: 2400 + i * 450, fill: 'backwards', easing: 'ease-out' }));
+        const skip = document.createElement('button');
+        skip.type = 'button';
+        skip.textContent = 'Skip animation';
+        skip.onclick = () => { dialog.getAnimations({ subtree: true }).forEach(animation => animation.finish()); skip.remove(); };
+        duel.append(skip);
+    }
 }
 $('#guardian').addEventListener('click', e => { if (e.target.closest('button'))
     introduceGuardian(Math.floor(level / 6), true); });
 function realmArrival(previous, r) {
     $('#arrival')?.remove();
     dismissGuardian();
-    if (mode !== 'quest' || !$('#intro').hidden || reducedMotion())
+    if (mode !== 'quest' || !$('#intro').hidden)
         return;
     if (levels[level].guardianChain) {
         introduceGuardian(r);
         return;
     }
+    if (reducedMotion())
+        return;
     if (previous === undefined || previous === String(r))
         return;
     const banner = document.createElement('div');
@@ -817,7 +854,8 @@ function realmArrival(previous, r) {
     banner.setAttribute('aria-hidden', 'true');
     banner.innerHTML = `<span>Kingdom ${r + 1} of 5</span><strong>${realms[r][0]}</strong>`;
     document.body.append(banner);
-    setTimeout(() => banner.remove(), 1600);
+    banner.animate([{ opacity: 0 }, { opacity: 1, offset: .18 }, { opacity: 1, offset: .82 }, { opacity: 0 }], { duration: 3600, easing: 'ease-in-out', fill: 'forwards' });
+    setTimeout(() => banner.remove(), 3600);
 }
 function objective() { const l = levels[level]; if (l.number === 6)
     return `Target ${l.target} · Seals broken ${broken}/2`; if (breakTarget)
