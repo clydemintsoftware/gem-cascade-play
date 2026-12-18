@@ -391,7 +391,7 @@ body[data-realm="9"],[data-region="9"]{--panel:99.77%;--light:#97baff;--kingdoms
 <button id="enter" aria-label="Continue Campaign"></button>
 <button id="daily-start" aria-label="Daily Challenge"></button>
 <small>ClydeMint Software · v0.17.0</small>
-</div></section><main><small style="display:block;font-size:10px;letter-spacing:0">0.17.0 · 92beb0f · 2026-12-18T15:18:57.845Z</small><small>CLYDEMINT SOFTWARE</small><h1>GEM CASCADE</h1><small>THE CELESTIAL MATCH FOUR EXPERIENCE</small><nav><button data-mode="quest">Quest</button><button data-mode="daily">Daily</button></nav><button id="levels">Campaign map</button><p id="realm"></p><div id="economy"><section id="calendar" aria-labelledby="calendar-title">
+</div></section><main><small style="display:block;font-size:10px;letter-spacing:0">0.17.0 · 5cfdcca · 2026-12-18T15:27:29.356Z</small><small>CLYDEMINT SOFTWARE</small><h1>GEM CASCADE</h1><small>THE CELESTIAL MATCH FOUR EXPERIENCE</small><nav><button data-mode="quest">Quest</button><button data-mode="daily">Daily</button></nav><button id="levels">Campaign map</button><p id="realm"></p><div id="economy"><section id="calendar" aria-labelledby="calendar-title">
 <header><strong id="calendar-title">Daily treasure</strong><span id="balance"></span></header>
 <ol id="stamps"></ol>
 <button id="reward">Claim daily reward</button>
@@ -1653,7 +1653,7 @@ function render(anim = '', hits = [], override) {
     const b = override ?? board;
     $('#board').innerHTML = b.map((g, i) => g.color === STONE ?
         `<button disabled data-i="${i}" class="cell stone" aria-label="Eternal Stone, permanent block"></button>` :
-        `<button class="cell ${i === selected ? 'selected' : ''} ${hinted?.includes(i) ? 'hinted' : ''} ${anim === 'burst' && !hits.includes(i) ? '' : anim}" data-i="${i}" aria-label="${jewelLabels[g.color] || 'Empty'} ${Math.floor(i / 9) + 1},${i % 9 + 1}${g.power ? ' ' + g.power : ''}">${drawGem(g)}${obstacles[i] ? `<span class="obstacle ${obstacles[i].kind}${level === 5 ? " owl-seal" : ""}" aria-label="${obstacles[i].kind} ${obstacles[i].hp}">${level === 5 ? '✧' : obstacles[i].kind === 'chain' ? '⛓' : obstacles[i].kind === 'ice' ? '❄' : '◆'}</span>` : ''}</button>`).join('');
+        `<button class="cell ${i === selected ? 'selected' : ''} ${hinted?.includes(i) ? 'hinted' : ''} ${anim === 'burst' && !hits.includes(i) ? '' : anim}" data-i="${i}" aria-label="${jewelLabels[g.color] || 'Empty'} ${Math.floor(i / 9) + 1},${i % 9 + 1}${g.power ? ' ' + g.power : ''}">${drawGem(g)}${obstacles[i] ? `<span class="obstacle ${obstacles[i].kind}${level === 5 ? " owl-seal" : ""}" aria-label="${obstacles[i].kind}, ${obstacles[i].hp} hits remaining">${level === 5 ? '✧' : obstacles[i].kind === 'chain' ? '⛓' : obstacles[i].kind === 'ice' ? `❄<b style="position:absolute;right:2px;bottom:2px;background:#103b59;color:white;border:1px solid #b8efff;border-radius:50%;width:18px;height:18px;line-height:16px;font-size:12px;text-align:center">${obstacles[i].hp}</b>` : '◆'}</span>` : ''}</button>`).join('');
     updateCounter('#score', score);
     $('#moves').textContent = String(moves);
     $('#limit').textContent = ' / ' + moveLimit;
@@ -1829,6 +1829,11 @@ async function choose(i) {
     }
     else if (!bonusInventory[bonus])
         return;
+    if (!bonus && (obstacles[i]?.kind === 'ice' || obstacles[j]?.kind === 'ice')) {
+        msg('Frozen gems cannot be swapped. Match beside the ice or use a booster to break it.');
+        render();
+        return;
+    }
     if (!bonus && (obstacles[i]?.kind === 'chain' || obstacles[j]?.kind === 'chain')) {
         msg(level === 5 ? 'Match beside the crystal seal or use a booster.' : 'Break chains with adjacent matches or bonuses');
         render();
