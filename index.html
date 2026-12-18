@@ -391,7 +391,7 @@ body[data-realm="9"],[data-region="9"]{--panel:99.77%;--light:#97baff;--kingdoms
 <button id="enter" aria-label="Continue Campaign"></button>
 <button id="daily-start" aria-label="Daily Challenge"></button>
 <small>ClydeMint Software · v0.17.0</small>
-</div></section><main><small style="display:block;font-size:10px;letter-spacing:0">0.17.0 · 563092f · 2026-12-18T15:34:48.709Z</small><small>CLYDEMINT SOFTWARE</small><h1>GEM CASCADE</h1><small>THE CELESTIAL MATCH FOUR EXPERIENCE</small><nav><button data-mode="quest">Quest</button><button data-mode="daily">Daily</button></nav><button id="levels">Campaign map</button><p id="realm"></p><div id="economy"><section id="calendar" aria-labelledby="calendar-title">
+</div></section><main><small style="display:block;font-size:10px;letter-spacing:0">0.17.0 · a636409 · 2026-12-18T16:23:38.451Z</small><small>CLYDEMINT SOFTWARE</small><h1>GEM CASCADE</h1><small>THE CELESTIAL MATCH FOUR EXPERIENCE</small><nav><button data-mode="quest">Quest</button><button data-mode="daily">Daily</button></nav><button id="levels">Campaign map</button><p id="realm"></p><div id="economy"><section id="calendar" aria-labelledby="calendar-title">
 <header><strong id="calendar-title">Daily treasure</strong><span id="balance"></span></header>
 <ol id="stamps"></ol>
 <button id="reward">Claim daily reward</button>
@@ -1155,6 +1155,55 @@ function guardianFinale(layer, realm, name) {
 }
 
 
+function createDuel(seed, target) {
+    if (!Number.isFinite(target) || target <= 0)
+        throw Error('Invalid duel target');
+    return { player: newBoard(seeded(seed)), guardian: newBoard(seeded(seed)), playerScore: 0, guardianScore: 0, target, winner: null };
+}
+function duelMood(s) {
+    if (s.winner)
+        return s.winner === 'guardian' ? 'victorious' : 'defeated';
+    const lead = (s.guardianScore - s.playerScore) / s.target;
+    return lead > .12 ? 'confident' : lead < -.12 ? 'desperate' : 'focused';
+}
+function finalStretch(s) { return Math.max(s.playerScore, s.guardianScore) >= s.target * .9; }
+function guardianMove(board, skill, rng) {
+    const moves = legalMoves(board);
+    if (!moves.length)
+        return undefined;
+    if (rng() > Math.max(0, Math.min(1, skill)))
+        return moves[Math.floor(rng() * moves.length)];
+    return moves.map(move => ({ move, value: runs(swap(board, ...move)).reduce((sum, g) => sum + g.length * g.length, 0) + (board[move[0]].power && board[move[1]].power ? 100 : 0) })).sort((a, b) => b.value - a.value)[0].move;
+}
+function duelMove(s, side, i, j, rng) {
+    if (s.winner)
+        return null;
+    const result = play(s[side], i, j, rng);
+    if (!result)
+        return null;
+    const key = side === 'player' ? 'playerScore' : 'guardianScore';
+    const score = s[key] + result.score;
+    const state = { ...s, [side]: result.board, [key]: score, winner: score >= s.target ? side : null };
+    return { state, frames: result.frames, effects: result.effects };
+}
+const duelProfiles = [
+    { skill: .25, delay: 4200, target: 1800, taunt: 'The crystals reveal your next move.' },
+    { skill: .33, delay: 3800, target: 2200, taunt: 'The forest never yields.' },
+    { skill: .42, delay: 3500, target: 2600, taunt: 'You cannot turn the tide.' },
+    { skill: .50, delay: 3200, target: 3000, taunt: 'Feel the heat of my fury.' },
+    { skill: .58, delay: 2900, target: 3400, taunt: 'Prove yourself worthy.' },
+    { skill: .65, delay: 2600, target: 4000, taunt: 'You cannot outrun winter.' },
+    { skill: .73, delay: 2400, target: 4400, taunt: 'Catch me if you can.' },
+    { skill: .80, delay: 2200, target: 4800, taunt: 'The sun burns brighter.' },
+    { skill: .88, delay: 2000, target: 5200, taunt: 'Race the lightning.' },
+    { skill: .96, delay: 1800, target: 6000, taunt: 'The stars favour me.' }
+];
+function campaignDuelProfile(index) {
+    return Number.isInteger(index) && index >= 0 && index < 60 && index % 6 === 5 ? duelProfiles[Math.floor(index / 6)] : undefined;
+}
+
+
+
 
 
 
@@ -1429,11 +1478,11 @@ function introduceGuardian(r, replay = false) {
       <small>${realms[r][0]}</small>
       <strong id="boss-title">${boss.name}</strong>
       <em>“${boss.challenge}”</em>
-      <span>Cascade ×${boss.chain} in one move</span>
+      <span>${debugMode ? `Cascade ×${boss.chain} in one move` : `Race to ${campaignDuelProfile(level)?.target} points`}</span>
     </div>
   </div>
   <div class="duel">
-    ${['<strong>Crystal Ward</strong><p>The Owl seals two gems. Match beside each seal or strike it with a booster to break it.</p>', '<strong>Frozen Grove</strong><p>Spring thaw · Break ice to crack every other frozen gem in that column.</p>', '<strong>Binding Tide</strong><p>Mirror tide · Break a chain to release its twin across the board. Match beside a chain to break it.</p>', '<strong>Obsidian Forge</strong><p>Dragon fire · From the second cascade wave, matches on or beside obsidian shatter it in one hit.</p>', '<strong>Royal Trial</strong><p>Royal roar · Reach wave four in one move to damage every remaining ward.</p>',
+    ${!debugMode ? '<strong>Guardian Duel</strong><p>Race on independent boards. First to the target wins.</p>' : ['<strong>Crystal Ward</strong><p>The Owl seals two gems. Match beside each seal or strike it with a booster to break it.</p>', '<strong>Frozen Grove</strong><p>Spring thaw · Break ice to crack every other frozen gem in that column.</p>', '<strong>Binding Tide</strong><p>Mirror tide · Break a chain to release its twin across the board. Match beside a chain to break it.</p>', '<strong>Obsidian Forge</strong><p>Dragon fire · From the second cascade wave, matches on or beside obsidian shatter it in one hit.</p>', '<strong>Royal Trial</strong><p>Royal roar · Reach wave four in one move to damage every remaining ward.</p>',
         '<strong>Frost howl</strong><p>Break a ward to damage the other wards in its row.</p>',
         '<strong>Petal drift</strong><p>Each broken ward strikes its opposite across the board centre.</p>',
         '<strong>Sunburst</strong><p>Clear five gems in a wave to damage wards on the central cross.</p>',
@@ -1443,6 +1492,11 @@ function introduceGuardian(r, replay = false) {
   </div>`;
     function begin() {
         dismissGuardian();
+        if (!replay && !debugMode && campaignDuelProfile(level)) {
+            clearHint();
+            openDuelPrototype(level, true);
+            return;
+        }
         if (!replay && r === 0 && !reducedMotion()) {
             for (const [i, seal] of Array.from(document.querySelectorAll('.owl-seal')).entries()) {
                 seal.animate([{ opacity: 0, transform: 'scale(2)' }, { opacity: 1, transform: 'scale(1)' }], { duration: 750, delay: i * 500, fill: 'backwards', easing: 'ease-out' });
@@ -1805,7 +1859,7 @@ function cinematicBonus(kind, index, hits) { if (reducedMotion())
 else {
     for (let n = 0; n < (kind === 'hammer' ? 2 : 4); n++)
         add('circle', { cx: String(x), cy: String(y), r: String(12 + n * 13), style: `--delay:${n * 35}ms` });
-} layer.append(svg); host.append(layer); setTimeout(() => layer.remove(), 450); }
+} layer.append(svg); host.append(layer); const flash = document.createElement('span'); flash.setAttribute('aria-hidden', 'true'); Object.assign(flash.style, { position: 'absolute', left: x + 'px', top: y + 'px', width: '80px', height: '80px', borderRadius: '50%', pointerEvents: 'none', background: kind === 'lightning' ? 'radial-gradient(circle,#fff 0%,#b6e8ff 18%,#777cff88 40%,transparent 72%)' : 'radial-gradient(circle,#fff 0%,#ffe5a2 20%,#ffad4588 40%,transparent 72%)' }); layer.append(flash); flash.animate([{ transform: 'translate(-50%,-50%) scale(.3)', opacity: 1 }, { transform: 'translate(-50%,-50%) scale(2.2)', opacity: 0 }], { duration: 400, easing: 'ease-out' }); setTimeout(() => layer.remove(), 450); }
 const wait = (ms) => new Promise(r => setTimeout(r, ms));
 async function choose(i) {
     if (finished || board[i]?.color === STONE || busy || moves <= 0)
@@ -1871,6 +1925,22 @@ async function choose(i) {
         const damage = guardianDamage(mode === 'quest' ? level + 1 : 0, obstacles, p.effects[k].hits, k + 1, !!bonus && k === 0);
         obstacles = damage.obstacles;
         broken += damage.broken;
+        const thawed = Object.keys(iceBefore).map(Number).filter(n => iceBefore[n].kind === 'ice' && !obstacles[n]);
+        const cracked = Object.keys(iceBefore).map(Number).filter(n => iceBefore[n].kind === 'ice' && obstacles[n] && obstacles[n].hp < iceBefore[n].hp);
+        if (sound && (thawed.length || cracked.length)) {
+            try {
+                if (thawed.length) {
+                    bell(1568, .19, .035);
+                    bell(2349, .27, .018);
+                    bell(3136, .12, .012);
+                }
+                else {
+                    bell(1175, .07, .025);
+                    bell(1760, .1, .012);
+                }
+            }
+            catch { }
+        }
         collected += p.effects[k].hits.filter(i => board[i].color === levels[level].color).length;
         render('burst', p.effects[k].hits);
         if (!reducedMotion())
@@ -1900,7 +1970,7 @@ async function choose(i) {
         floatScore(p.effects[k].points * factor);
         feedback(k + 1, p.effects[k].powers.length);
         if (haptics)
-            navigator.vibrate?.(25);
+            navigator.vibrate?.(thawed.length ? [18, 35, 30] : cracked.length ? 12 : 25);
         if (k > 0) {
             msg(`Cascade ×${k + 1}!`);
             comboCelebration(k + 1);
@@ -2464,7 +2534,17 @@ function comboCelebration(chain) { if (reducedMotion())
     return; const guardian = $('#guardian'); if (mode === 'quest' && !guardian.hidden && chain >= 2) {
     const portrait = guardian.querySelector('.boss-image');
     portrait?.animate([{ transform: 'scale(1)', filter: 'brightness(1)' }, { transform: 'scale(.94) translateX(-2px)', filter: 'brightness(1.6)' }, { transform: 'scale(1)', filter: 'brightness(1)' }], { duration: Math.min(520, 220 + chain * 60), easing: 'ease-out' });
-} const el = document.createElement('div'); el.className = 'cascade-celebration'; el.dataset.chain = String(chain); el.style.fontSize = Math.min(36, 20 + chain * 3) + 'px'; el.style.textShadow = '0 0 ' + (8 + chain * 4) + 'px #ffcf55'; el.textContent = chain === 1 ? 'CRYSTAL SURGE' : chain >= 5 ? 'LEGENDARY ×' + chain : chain >= 3 ? 'SPECTACULAR ×' + chain : 'CASCADE ×' + chain; $('#board').append(el); el.animate([{ opacity: 0, transform: 'scale(.8)' }, { opacity: 1, transform: 'scale(1.08)', offset: .25 }, { opacity: 1, transform: 'scale(1)', offset: .65 }, { opacity: 0, transform: 'scale(1.04)' }], { duration: 440, easing: 'ease-out' }); setTimeout(() => el.remove(), 440); }
+} const el = document.createElement('div'); el.className = 'cascade-celebration'; el.dataset.chain = String(chain); if (chain >= 3) {
+    el.style.color = chain >= 5 ? '#fff0ad' : '#fff';
+    el.style.letterSpacing = '2px';
+    el.style.fontWeight = '900';
+    const ring = document.createElement('div');
+    ring.setAttribute('aria-hidden', 'true');
+    Object.assign(ring.style, { position: 'absolute', inset: '15%', border: '2px solid #ffe39a', borderRadius: '50%', pointerEvents: 'none', boxShadow: '0 0 18px #ffc85b,inset 0 0 12px #ffc85b' });
+    $('#board').append(ring);
+    ring.animate([{ transform: 'scale(.35)', opacity: .85 }, { transform: 'scale(1.35)', opacity: 0 }], { duration: 430, easing: 'ease-out' });
+    setTimeout(() => ring.remove(), 430);
+} el.style.fontSize = Math.min(36, 20 + chain * 3) + 'px'; el.style.textShadow = '0 0 ' + (8 + chain * 4) + 'px #ffcf55'; el.textContent = chain === 1 ? 'CRYSTAL SURGE' : chain >= 5 ? 'LEGENDARY ×' + chain : chain >= 3 ? 'SPECTACULAR ×' + chain : 'CASCADE ×' + chain; $('#board').append(el); el.animate([{ opacity: 0, transform: 'scale(.8)' }, { opacity: 1, transform: 'scale(1.08)', offset: .25 }, { opacity: 1, transform: 'scale(1)', offset: .65 }, { opacity: 0, transform: 'scale(1.04)' }], { duration: 440, easing: 'ease-out' }); setTimeout(() => el.remove(), 440); }
 let playerProgress = readProgress(null);
 try {
     playerProgress = readProgress(JSON.parse(gameStorage.getItem('gem-player-progress') || 'null'));
@@ -2580,4 +2660,82 @@ if (debugMode) {
     else
         jump(debugLevel - 1);
 }
+// Opt-in prototype: isolated from campaign saves and existing guardian rules.
+function openDuelPrototype(index = 35, campaign = false) {
+    const profile = campaignDuelProfile(index);
+    const name = guardians[Math.floor(index / 6)].name;
+    if (document.querySelector('#guardian-duel'))
+        return;
+    const d = document.createElement('dialog');
+    d.id = 'guardian-duel';
+    d.style.cssText = 'display:block;width:min(94vw,850px);max-height:94dvh;overflow:auto;background:#101d35;color:#fff1ce;border:1px solid #c9a35b;border-radius:18px;padding:12px';
+    d.innerHTML = '<style>#duel-boards{display:grid;gap:12px;grid-template-columns:1fr 1fr}#duel-boards section{min-width:0}#duel-boards .duel-grid{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:2px}#duel-boards button,#duel-boards .duel-gem{padding:0;min-width:0;aspect-ratio:1;background:#192b47;border:1px solid #526581;border-radius:4px}#duel-boards svg{display:block;width:100%;height:100%}@media(max-width:600px){#duel-boards{grid-template-columns:1fr}#duel-rival{width:min(44vw,180px);margin:auto}#duel-player{grid-row:2}} </style><button id="duel-close">Exit duel</button><h2>' + name + ' · Guardian Duel</h2><div id="duel-portrait" class="boss-image" aria-hidden="true" style="width:100px;height:100px;margin:auto;background-size:contain;background-repeat:no-repeat;background-position:center"></div><p id="duel-mood" aria-live="polite"></p><div style="display:flex;gap:12px"><progress id="duel-player-progress" aria-label="Your progress" max="' + profile.target + '" value="0" style="width:50%"></progress><progress id="duel-rival-progress" aria-label="Guardian progress" max="' + profile.target + '" value="0" style="width:50%"></progress></div><div id="duel-boards"><section id="duel-player"><strong>You</strong><p id="duel-player-score"></p><div class="duel-grid"></div></section><section id="duel-rival"><strong>' + name + '</strong><p id="duel-rival-score"></p><div class="duel-grid"></div></section></div><p id="duel-status" aria-live="polite"></p><button id="duel-retry">Restart duel</button>';
+    document.body.append(d);
+    let state = createDuel(Date.now(), profile.target), picked = -1, locked = false, serial = 0;
+    let lastMood = '', rewarded = false;
+    let playerRandom = seeded(Date.now() + 1), guardianRandom = seeded(Date.now() + 1), decisionRandom = seeded(Date.now() + 2);
+    const get = (q) => d.querySelector(q);
+    const paint = (side, b, highlight = []) => {
+        const host = get(side === 'player' ? '#duel-player .duel-grid' : '#duel-rival .duel-grid');
+        host.innerHTML = b.map((g, i) => side === 'player' ? '<button data-duel-index="' + i + '" aria-label="' + jewelLabels[g.color] + '" style="' + (i === picked ? 'outline:2px solid gold' : '') + '">' + drawGem(g) + '</button>' : '<div class="duel-gem" style="' + (highlight.includes(i) ? 'outline:2px solid #b8f5ff' : '') + '">' + drawGem(g) + '</div>').join('');
+    };
+    const render = () => { paint('player', state.player); paint('guardian', state.guardian); get('#duel-player-score').textContent = state.playerScore + ' / ' + state.target; get('#duel-rival-score').textContent = state.guardianScore + ' / ' + state.target; const mood = duelMood(state); get('#duel-player-progress').value = state.playerScore; get('#duel-rival-progress').value = state.guardianScore; const portrait = get('#duel-portrait'); portrait.dataset.mood = mood; if (mood !== lastMood) {
+        lastMood = mood;
+        portrait.style.filter = mood === 'desperate' ? 'brightness(1.4) saturate(1.6)' : mood === 'defeated' ? 'grayscale(1) opacity(.45)' : mood === 'confident' ? 'drop-shadow(0 0 12px #9ceaff)' : 'none';
+        if (!reducedMotion())
+            portrait.animate([{ transform: 'scale(1)' }, { transform: mood === 'desperate' ? 'scale(1.12) rotate(-4deg)' : 'scale(1.08)' }, { transform: 'scale(1)' }], { duration: 650 });
+    } get('#duel-mood').textContent = ({ focused: 'Your opponent watches your every move.', confident: profile.taunt, desperate: '“Impossible! The frost will prevail!”', victorious: '“Winter reigns.”', defeated: '“My kingdom… has thawed.”' })[mood]; get('#duel-status').textContent = state.winner ? (state.winner === 'player' ? 'Victory!' : 'Defeat — try again.') : finalStretch(state) ? 'FINAL STRETCH!' : 'First to ' + state.target.toLocaleString() + ' points wins.'; };
+    get('#duel-player .duel-grid').onclick = (event) => { if (state.winner)
+        return; const button = event.target.closest('[data-duel-index]'); if (!button)
+        return; const i = Number(button.dataset.duelIndex); if (picked < 0) {
+        picked = i;
+        paint('player', state.player);
+        return;
+    } const j = picked; picked = -1; const result = duelMove(state, 'player', j, i, playerRandom); if (result)
+        state = result.state; render(); if (campaign && state.winner === 'player' && !rewarded) {
+        rewarded = true;
+        finished = true;
+        clearHint();
+        score = state.playerScore;
+        unlocked = Math.max(unlocked, Math.min(levels.length - 1, index + 1));
+        ratings[index] = Math.max(ratings[index] || 0, 3);
+        try {
+            gameStorage.setItem('gem-level', String(unlocked));
+            gameStorage.setItem('gem-stars', JSON.stringify(ratings));
+        }
+        catch { }
+        ;
+        showProfile();
+        const prior = currentWallet(), paid = complete(prior, index);
+        saveWallet(paid);
+        get('#duel-retry').hidden = true;
+        get('#duel-close').textContent = 'Continue';
+        get('#duel-close').onclick = () => { d.close(); celebrate(3, 0, paid.crystals - prior.crystals); };
+    } };
+    const timer = setInterval(() => { if (!d.open || state.winner || locked || document.hidden)
+        return; const move = guardianMove(state.guardian, profile.skill, decisionRandom); if (!move)
+        return; locked = true; const token = serial; paint('guardian', swap(state.guardian, ...move), move); setTimeout(() => { if (!d.open || token !== serial)
+        return; if (state.winner) {
+        locked = false;
+        render();
+        return;
+    } const result = duelMove(state, 'guardian', ...move, guardianRandom); if (result)
+        state = result.state; locked = false; render(); }, reducedMotion() ? 0 : 240); }, profile.delay);
+    get('#duel-retry').onclick = () => { if (rewarded)
+        return; serial++; locked = false; picked = -1; state = createDuel(Date.now(), profile.target); playerRandom = seeded(Date.now() + 1); guardianRandom = seeded(Date.now() + 1); decisionRandom = seeded(Date.now() + 2); render(); };
+    get('#duel-close').onclick = () => { if (campaign) {
+        d.close();
+        $('#levels').click();
+    }
+    else
+        d.close(); };
+    d.addEventListener('close', () => { clearInterval(timer); serial++; d.remove(); }, { once: true });
+    d.showModal();
+    render();
+}
+const duelPreviewButton = document.createElement('button');
+duelPreviewButton.textContent = 'Guardian Duel · Preview';
+duelPreviewButton.id = 'duel-preview';
+duelPreviewButton.onclick = () => openDuelPrototype();
+$('#adventure').insertAdjacentElement('afterend', duelPreviewButton);
 </script></html>
